@@ -28,6 +28,7 @@ const FRAMES = 150;
 const HERO_OUT = 0.17; // până aici iese roata + logo-ul
 const VID_START = 0.14;
 const VID_END = 0.72; // videoul rulează până aici
+const PASS_END = 0.86; // între VID_END și aici roata trece prin fața textului (legat de scroll)
 const NAV_AT = 0.9; // după text: navbar-ul primește logo-ul, wipe-ul și butoanele (reversibil)
 const OUT_START = 0.94; // apoi totul se estompează curat spre secțiunea următoare
 const TAG = "Partenerul de încredere pentru anvelope grele.";
@@ -152,49 +153,50 @@ export default function HeroIntro() {
     });
 
     /* --- după video: ecran negru, roata trece prin fața lui și dezvăluie textul ---
-       (cronometrat, nu legat de scroll; la scroll înapoi se ascunde) */
+       Legat de scroll (nu cronometrat): roata există doar în porțiunea asta a scenei,
+       la scroll rapid doar trece mai repede, la scroll înapoi se întoarce. */
     let wheelVisible = true;
-    let past = false;
-    let passTw: gsap.core.Tween | null = null;
+    let lastMask = "";
     const showWheel = (v: boolean) => { if (v !== wheelVisible) { wheelVisible = v; setWheelOn(v); } };
     const mask = (px: number | null) => {
       const el = tagText.current;
       if (!el) return;
-      const m = px === null ? "none" : `linear-gradient(90deg,#000 ${px - 90}px,transparent ${px}px)`;
+      const m = px === null ? "none" : `linear-gradient(90deg,#000 ${Math.round(px - 90)}px,transparent ${Math.round(px)}px)`;
+      if (m === lastMask) return;
+      lastMask = m;
       el.style.maskImage = m;
       el.style.webkitMaskImage = m;
     };
-    const onEnd = (now: boolean) => {
-      if (now === past) return;
-      past = now;
-      passTw?.kill();
-      gsap.to(dim.current, { opacity: now ? 1 : 0, duration: 0.6, ease: "power2.out", overwrite: true });
-      if (!now) { state.pass = 0; mask(-200); showWheel(p < HERO_OUT + 0.02); return; }
-      mask(-200);
-      state.pass = 0.0001;
-      if (mode === "3d") showWheel(true);
-      passTw = gsap.to(state, {
-        pass: 1,
-        duration: 2.1,
-        delay: 0.25,
-        ease: "power1.inOut",
-        onUpdate: () => {
-          const el = tagText.current;
-          if (!el) return;
-          // marginea dezvăluirii urmează roata (pe 2D, fără roată, aceeași mișcare)
-          const sx = mode === "3d" ? state.sx : state.pass * 1.2 - 0.1;
-          mask(sx * innerWidth - el.getBoundingClientRect().left + 40);
-        },
-        onComplete: () => { state.pass = 0; mask(null); showWheel(false); },
-      });
+    const passScene = () => {
+      const t = clamp((p - VID_END - 0.01) / (PASS_END - VID_END - 0.01));
+      const passing = t > 0 && t < 1;
+      if (dim.current) dim.current.style.opacity = String(smooth(VID_END - 0.02, VID_END + 0.01, p));
+      state.pass = passing ? t * t * (3 - 2 * t) : 0;
+      if (t <= 0) mask(-200);
+      else if (t >= 1) mask(null);
+      else {
+        const el = tagText.current;
+        // marginea dezvăluirii urmează roata (pe 2D, fără roată, aceeași mișcare)
+        const sx = mode === "3d" ? state.sx : state.pass * 1.2 - 0.1;
+        if (el) mask(sx * innerWidth - el.getBoundingClientRect().left + 40);
+      }
+      showWheel(p < HERO_OUT + 0.02 || (mode === "3d" && passing));
+      return passing;
     };
     let inView = true;
     let lastS = -1, lastP = -1;
-    const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; });
+    const io = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      // în afara scenei roata nu are voie să apară
+      if (!inView) { state.pass = 0; showWheel(false); }
+    });
     io.observe(sec);
     const render = () => {
       raf = requestAnimationFrame(render);
-      if (!inView || (p === lastP && !dirty)) return;
+      if (!inView) return;
+      // cât trece roata, masca urmează poziția ei din scena 3D (actualizată la fiecare cadru)
+      const passing = p !== lastP || state.pass > 0 ? passScene() : false;
+      if (p === lastP && !dirty) return;
       lastP = p;
 
       /* --- roata + logo-ul hero ies prin dreapta --- */
@@ -213,9 +215,7 @@ export default function HeroIntro() {
         w2exit.current.style.transform = `translate3d(${d}px,0,0)`;
         w2roll.current.style.transform = `rotate(${(d / (size / 2)) * (180 / Math.PI)}deg)`;
       }
-      if (!(state.pass > 0)) showWheel(p < HERO_OUT + 0.02);
-      if (!(state.pass > 0)) state.fx = 1 - smooth(0.75, 1, out);
-      else state.fx = 1;
+      state.fx = passing ? 1 : 1 - smooth(0.75, 1, out);
 
       /* --- videoul, cadru cu cadru --- */
       const fp = clamp((p - VID_START) / (VID_END - VID_START));
@@ -251,7 +251,6 @@ export default function HeroIntro() {
       }
 
       /* --- final --- */
-      onEnd(p >= VID_END);
       const navDone = p >= NAV_AT;
       if (root.dataset.intro !== (navDone ? "done" : "run")) root.dataset.intro = navDone ? "done" : "run";
       const fade = smooth(OUT_START, 1, p);
@@ -267,7 +266,6 @@ export default function HeroIntro() {
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
-      passTw?.kill();
       st.kill();
       io.disconnect();
       removeEventListener("resize", resize);

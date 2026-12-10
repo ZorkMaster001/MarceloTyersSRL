@@ -129,13 +129,13 @@ export default function Footer() {
       <div className="wrap flex flex-col justify-between gap-4 border-t border-white/[.07] pt-6 text-[13px] text-white/40 lg:flex-row lg:items-center">
         <span>© 2026 MARCELO TYRES SRL. Toate drepturile rezervate.</span>
         {/* semnătura agenției */}
-        <span className="flex items-center gap-1.5">
-          Made with
-          <svg viewBox="0 0 24 24" className="size-3.5 fill-brand-red" role="img" aria-label="love"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z" /></svg>
-          by
-          <span className="ml-0.5 inline-flex items-center gap-1.5 rounded-full bg-white/[.05] py-1 pr-3 pl-2 font-semibold tracking-wide text-white/80 ring-1 ring-white/[.08]">
-            <Image src="/img/aievea.webp" alt="" width={240} height={179} className="h-[16px] w-auto" />
-            Aievea
+        <span className="group/aievea relative inline-flex w-fit items-center gap-3 rounded-full bg-[linear-gradient(110deg,#ff4fb8,#7a5cff_45%,#1fe08a)] p-px shadow-[0_0_0_rgba(0,0,0,0)] transition-shadow duration-500 hover:shadow-[0_0_28px_-4px_rgba(255,79,184,.55),0_0_34px_-6px_rgba(31,224,138,.5)]">
+          <span className="inline-flex items-center gap-2.5 rounded-full bg-[#0d0e11] py-2 pr-4 pl-3 text-[13.5px] text-white/70">
+            Made with
+            <svg viewBox="0 0 24 24" className="size-4 fill-brand-red drop-shadow-[0_0_6px_rgba(215,31,38,.8)] transition-transform duration-500 group-hover/aievea:scale-125" role="img" aria-label="love"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z" /></svg>
+            by
+            <Image src="/img/aievea.webp" alt="" width={240} height={179} className="h-[24px] w-auto transition-transform duration-500 group-hover/aievea:-rotate-6" />
+            <span className="bg-[linear-gradient(110deg,#ff6cc6,#b9a6ff_50%,#3ff0a0)] bg-clip-text text-[15px] font-bold tracking-wide text-transparent">Aievea</span>
           </span>
         </span>
         <span className="flex items-center gap-5">

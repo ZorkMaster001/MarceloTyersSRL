@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "./Reveal";
-import { LOCATIONS } from "@/lib/site";
 
 /* ---------------- Banda cu identitatea firmei ---------------- */
 export function Marquee() {
@@ -291,44 +290,5 @@ export function Why() {
   );
 }
 
-/* ---------------- Locații (deschisă, cu hărți reale) ---------------- */
-export function Locations() {
-  return (
-    <section id="locatii" className="sec bg-paper text-text">
-      <div className="wrap">
-        <header className="mb-12 grid gap-6 lg:mb-16 lg:grid-cols-[1.1fr_1fr] lg:items-end">
-          <div>
-            <Reveal as="h2" className="h2-display">Două puncte de lucru. <span className="soft">Livrare în toată țara.</span></Reveal>
-          </div>
-        </header>
-        <div className="grid gap-5 md:grid-cols-2">
-          {LOCATIONS.map((l, i) => (
-            <Reveal key={l.city} delay={i * 0.08}>
-              <article className="overflow-hidden rounded-xl bg-white shadow-[0_24px_50px_-30px_rgba(0,0,0,.35)]">
-                <div className="relative aspect-[16/10] bg-paper-2">
-                  <iframe
-                    title={`Hartă ${l.city}`}
-                    src={`https://www.google.com/maps?q=${encodeURIComponent(`${l.street}, ${l.city}, ${l.county}, România`)}&z=15&output=embed`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    className="absolute inset-0 h-full w-full border-0 grayscale-[.6]"
-                  />
-                </div>
-                <div className="flex flex-wrap items-end justify-between gap-4 p-6 lg:p-8">
-                  <div>
-                    <Tag light>{l.tag}</Tag>
-                    <h3 className="heading mt-3 text-[26px]">{l.city}</h3>
-                    <p className="mt-1 text-[15.5px] text-gray">{l.street}, {l.county}</p>
-                  </div>
-                  <a href={l.maps} target="_blank" rel="noopener" className="btn h-11 bg-paper-2 px-5 text-[14.5px] hover:bg-line-dark">
-                    Indicații rutiere
-                  </a>
-                </div>
-              </article>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
+/* ---------------- Locații: vezi Locations.tsx ---------------- */
+export { default as Locations } from "./Locations";
