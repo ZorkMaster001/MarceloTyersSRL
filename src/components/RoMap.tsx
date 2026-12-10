@@ -18,6 +18,10 @@ function Pin({ x, y, label, sub, anchor, compact }: { x: number; y: number; labe
       <text x={x + dx} y={y - 9} textAnchor={anchor} className="fill-text text-[11.5px] font-bold">{label}</text>
       <text x={x + dx} y={y + 3} textAnchor={anchor} className="fill-gray text-[8.5px] font-semibold uppercase tracking-[.08em]">{sub}</text>
       </>}
+      {compact && (
+        // telefon: harta e mică, așa că doar numele, mare (în unitățile hărții)
+        <text x={label === "Abrud" ? x : x + 16} y={label === "Abrud" ? y - 22 : y + 44} textAnchor={label === "Abrud" ? "middle" : "end"} className="fill-text text-[30px] font-bold">{label}</text>
+      )}
     </g>
   );
 }
@@ -41,9 +45,6 @@ export default function RoMap({ className = "", compact = false }: { className?:
         <Pin x={A.x} y={A.y} label="Abrud" sub="Alba" anchor="end" compact={compact} />
         <Pin x={T.x} y={T.y} label="Techirghiol" sub="Constanța" anchor="end" compact={compact} />
       </svg>
-      {!compact && <figcaption className="mt-2 flex items-center justify-center gap-2 text-[12.5px] text-gray">
-        <span className="h-px w-5 bg-text/30" /> Din Dobrogea până în Apuseni, livrăm în toată țara <span className="h-px w-5 bg-text/30" />
-      </figcaption>}
     </figure>
   );
 }

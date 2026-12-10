@@ -20,7 +20,7 @@ export default function Locations() {
           {/* telefon: harta mică, lângă titlu */}
           <div className="flex items-center justify-between gap-4">
             <Reveal as="h2" className="h2-display">Două puncte de lucru. <span className="soft">Livrare în toată țara.</span></Reveal>
-            <RoMap compact className="w-[118px] shrink-0 sm:w-[150px] lg:hidden" />
+            <RoMap compact className="w-[138px] shrink-0 sm:w-[170px] lg:hidden" />
           </div>
           <Reveal as="p" className="lead mt-5 max-w-[46ch] text-gray">
             Ne găsești la Techirghiol și la Abrud. Iar dacă utilajul nu poate veni la noi, venim noi la el.
@@ -35,11 +35,23 @@ export default function Locations() {
             const addr = `${l.street}, ${l.city}, ${l.county}`;
             return (
               <Reveal key={l.city} delay={i * 0.08}>
-                <article className="grid overflow-hidden rounded-2xl bg-white shadow-[0_24px_50px_-30px_rgba(0,0,0,.35)] sm:grid-cols-[42%_1fr]">
-                  <div className="relative aspect-[16/9] sm:aspect-auto sm:min-h-[200px]">
-                    <Image src={PHOTO[l.city] ?? "/img/brand/hero.webp"} alt={`${l.city}, ${l.county}`} fill sizes="(min-width:1024px) 25vw, (min-width:640px) 42vw, 100vw" className="object-cover object-[70%_50%]" />
+                <article className="relative isolate grid gap-3 overflow-hidden rounded-2xl p-3 shadow-[0_24px_50px_-30px_rgba(0,0,0,.45)] sm:grid-cols-[44%_1fr] sm:gap-4 sm:p-5">
+                  {/* fundalul cardului: peisajul orașului */}
+                  <Image src={PHOTO[l.city] ?? "/img/brand/hero.webp"} alt="" fill sizes="(min-width:1024px) 55vw, 100vw" className="-z-20 object-cover object-[70%_50%]" />
+                  <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/[.06]" />
+
+                  {/* harta locației */}
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-paper-2 shadow-[0_14px_30px_-14px_rgba(0,0,0,.55)] ring-2 ring-white/90 sm:aspect-auto sm:min-h-[210px]">
+                    <iframe
+                      title={`Hartă ${l.city}: ${addr}`}
+                      src={`https://www.google.com/maps?q=${encodeURIComponent(`${l.street}, ${l.city}, ${l.county}, România`)}&z=15&output=embed`}
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      className="absolute inset-0 h-full w-full border-0"
+                    />
                   </div>
-                  <div className="flex flex-col p-6 sm:p-7">
+
+                  <div className="flex flex-col rounded-xl bg-white/55 p-5 shadow-[0_14px_30px_-18px_rgba(0,0,0,.45)] ring-1 ring-white/50 backdrop-blur-[3px] sm:p-6">
                     <span className="label text-[11px] text-brand-red">{l.tag}</span>
                     <h3 className="heading mt-2 text-[28px] leading-none">{l.city}</h3>
                     <address className="mt-2 text-[15.5px] not-italic text-gray">{l.street}, {l.county}</address>
@@ -52,7 +64,7 @@ export default function Locations() {
                       >
                         Indicații rutiere
                       </a>
-                      <a href={`tel:${PHONE}`} className="btn h-11 bg-paper-2 px-4 text-[14.5px] hover:bg-line-dark">
+                      <a href={`tel:${PHONE}`} className="btn h-11 bg-white/80 px-4 text-[14.5px] hover:bg-white">
                         <PhoneIcon className="size-4" /> {PHONE_SHORT}
                       </a>
                     </div>
