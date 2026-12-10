@@ -63,12 +63,12 @@ function Phone({ r, featured = false }: { r: (typeof REELS)[number]; featured?: 
             loop
             playsInline
             preload="none"
-            poster={`/video/${r.src}.webp`}
+            poster={`/video/${r.src}.webp?v=3`}
             aria-label={r.label}
             onClick={toggle}
             className="absolute inset-0 h-full w-full cursor-pointer object-cover"
           >
-            <source src={`/video/${r.src}.mp4?v=2`} type="video/mp4" />
+            <source src={`/video/${r.src}.mp4?v=3`} type="video/mp4" />
           </video>
           <SoundButton muted={muted} onClick={toggle} className="absolute top-[9%] right-[5%] z-[6]" />
 
