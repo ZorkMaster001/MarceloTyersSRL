@@ -65,6 +65,7 @@ function Phone({ r, featured = false }: { r: (typeof REELS)[number]; featured?: 
             preload="none"
             poster={`/video/${r.src}.webp?v=3`}
             aria-label={r.label}
+            data-sound
             onClick={toggle}
             className="absolute inset-0 h-full w-full cursor-pointer object-cover"
           >

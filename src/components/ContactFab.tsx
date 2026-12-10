@@ -17,7 +17,7 @@ const SHORTCUTS = [
     ),
   },
   {
-    href: "#locatii", title: "Unde suntem", sub: "Techirghiol · Abrud",
+    href: "/contact", title: "Unde suntem", sub: "Techirghiol · Abrud",
     icon: (
       <svg viewBox="0 0 24 24" className="size-[18px] fill-none stroke-current [stroke-width:2]" aria-hidden="true">
         <path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" />
@@ -38,7 +38,8 @@ export default function ContactFab() {
     const on = () => {
       const hero = document.getElementById("acasa");
       const done = document.documentElement.dataset.intro === "done";
-      setVisible(done && !!hero && scrollY > hero.offsetTop + hero.offsetHeight - innerHeight * 1.3);
+      // prima pagină: după intro; celelalte pagini: după primul ecran
+      setVisible(done && (hero ? scrollY > hero.offsetTop + hero.offsetHeight - innerHeight * 1.3 : scrollY > innerHeight * 0.4));
     };
     addEventListener("scroll", on, { passive: true });
     const mo = new MutationObserver(() => on());

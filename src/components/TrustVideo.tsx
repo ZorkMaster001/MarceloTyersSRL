@@ -3,26 +3,32 @@
 import { useEffect, useRef } from "react";
 import { SoundButton, useSound } from "./SoundToggle";
 
-/* Video cu diplomele: rulează doar cât e pe ecran (economisește CPU / baterie).
+const VISIBLE = 0.5; // pornește (cu sunet) doar când cel puțin jumătate din video e pe ecran
+
+/* Video cu diplomele: se încarcă puțin înainte să ajungi la el, pornește când e
+   vizibil (cu sunet, vezi useSound) și se oprește când iese din ecran.
    Cu reduced motion rămâne posterul static. */
 export default function TrustVideo() {
   const v = useRef<HTMLVideoElement>(null);
-  const { muted, toggle } = useSound(v);
+  const { muted, toggle } = useSound(v, { auto: true, threshold: VISIBLE });
 
   useEffect(() => {
     const el = v.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const io = new IntersectionObserver(
+    // preîncărcare cu ~un ecran înainte, ca să pornească instant
+    const near = new IntersectionObserver(
       ([e]) => {
-        if (e.isIntersecting) {
-          if (el.preload !== "auto") { el.preload = "auto"; el.load(); }
-          el.play().catch(() => {});
-        } else el.pause();
+        if (e.isIntersecting && el.preload !== "auto") { el.preload = "auto"; el.load(); near.disconnect(); }
       },
-      { threshold: 0.25 },
+      { rootMargin: "100% 0px" },
     );
-    io.observe(el);
-    return () => io.disconnect();
+    const seen = new IntersectionObserver(
+      ([e]) => (e.isIntersecting ? el.play().catch(() => {}) : el.pause()),
+      { threshold: VISIBLE },
+    );
+    near.observe(el);
+    seen.observe(el);
+    return () => { near.disconnect(); seen.disconnect(); };
   }, []);
 
   return (
@@ -36,6 +42,7 @@ export default function TrustVideo() {
         preload="none"
         poster="/video/diplome-poster.webp?v=2"
         aria-label="Peretele cu diplomele și trofeele Marcelo Tyres"
+        data-sound
         onClick={toggle}
       >
         <source src="/video/diplome-sm.mp4?v=3" type="video/mp4" media="(max-width: 767px)" />

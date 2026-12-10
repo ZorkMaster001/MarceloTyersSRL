@@ -1,34 +1,68 @@
 "use client";
 
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 
-/* Sunet pentru videouri: pornesc mereu fără sunet (cerință browser pentru autoplay);
-   utilizatorul îl pornește din buton / atingând videoul. Se aude un singur video
-   o dată, iar când videoul iese din ecran sunetul se oprește din nou. */
-export function useSound(ref: RefObject<HTMLVideoElement | null>) {
+const GESTURES = ["pointerdown", "pointerup", "touchend", "keydown"] as const;
+
+/* Sunet pentru videouri. Se aude un singur video o dată, iar când videoul iese
+   din ecran sunetul se oprește.
+   auto: sunetul pornește singur când videoul intră în ecran. Browserele permit
+   asta doar după ce vizitatorul a interacționat cu pagina (click / atingere /
+   tastă), așa că, dacă e blocat, pornește la prima interacțiune cât videoul e
+   pe ecran. Dacă vizitatorul oprește sunetul din buton, nu mai pornește singur. */
+export function useSound(ref: RefObject<HTMLVideoElement | null>, { auto = false, volume = 0.7, threshold = 0.4 } = {}) {
   const [muted, setMuted] = useState(true);
+  const userOff = useRef(false);
+  const api = useRef<{ on: () => void; off: () => void } | null>(null);
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    const mute = () => { v.muted = true; setMuted(true); };
-    const other = (e: Event) => { if ((e as CustomEvent).detail !== v) mute(); };
-    const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting) mute(); });
-    addEventListener("mt:sound", other);
+    v.volume = volume;
+    const autoOn = auto && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let inView = false;
+
+    const set = (m: boolean) => { v.muted = m; setMuted(m); };
+    const off = () => set(true);
+    const on = () => {
+      set(false);
+      dispatchEvent(new CustomEvent("mt:sound", { detail: v }));
+      v.play().catch((err: DOMException) => {
+        // blocat de browser: continuă fără sunet și așteaptă o interacțiune
+        if (err?.name === "NotAllowedError") { set(true); v.play().catch(() => {}); }
+      });
+    };
+    api.current = { on, off };
+
+    // click-urile pe buton / pe video le tratează toggle(), nu le număr ca „prima interacțiune”
+    const gesture = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.("[data-sound]")) return;
+      if (autoOn && inView && v.muted && !userOff.current) on();
+    };
+    const other = (e: Event) => { if ((e as CustomEvent).detail !== v) off(); };
+    const io = new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+        if (!inView) off();
+        else if (autoOn && !userOff.current) on();
+      },
+      { threshold },
+    );
     io.observe(v);
-    return () => { removeEventListener("mt:sound", other); io.disconnect(); };
-  }, [ref]);
+    addEventListener("mt:sound", other);
+    GESTURES.forEach((g) => addEventListener(g, gesture, { capture: true, passive: true }));
+    return () => {
+      io.disconnect();
+      removeEventListener("mt:sound", other);
+      GESTURES.forEach((g) => removeEventListener(g, gesture, { capture: true }));
+    };
+  }, [ref, auto, volume, threshold]);
 
   const toggle = () => {
     const v = ref.current;
-    if (!v) return;
-    const next = !v.muted;
-    v.muted = next;
-    setMuted(next);
-    if (!next) {
-      dispatchEvent(new CustomEvent("mt:sound", { detail: v }));
-      v.play().catch(() => {});
-    }
+    if (!v || !api.current) return;
+    if (v.muted) { userOff.current = false; api.current.on(); }
+    else { userOff.current = true; api.current.off(); }
   };
 
   return { muted, toggle };
@@ -38,6 +72,7 @@ export function SoundButton({ muted, onClick, className = "" }: { muted: boolean
   return (
     <button
       type="button"
+      data-sound
       onClick={(e) => { e.stopPropagation(); onClick(); }}
       aria-label={muted ? "Pornește sunetul" : "Oprește sunetul"}
       aria-pressed={!muted}

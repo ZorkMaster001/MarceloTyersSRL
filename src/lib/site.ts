@@ -23,13 +23,22 @@ export const LOCATIONS = [
   },
 ] as const;
 
+// domeniul public: NEXT_PUBLIC_SITE_URL (când avem domeniu propriu), altfel domeniul Vercel
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
+).replace(/\/$/, "");
+export const SITE_NAME = "Marcelo Tyres SRL";
+export const abs = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
+
+// link-uri reale (fără #), bune pentru SEO
 export const NAV = [
-  { href: "#gama", label: "Anvelope" },
-  { href: "#servicii", label: "Servicii" },
-  { href: "#resapare", label: "Reșapare" },
-  { href: "#teren", label: "Pe teren" },
-  { href: "#stoc", label: "Stoc OTR" },
-  { href: "#locatii", label: "Locații" },
+  { href: "/anvelope-otr-agricole", label: "Anvelope" },
+  { href: "/servicii", label: "Servicii" },
+  { href: "/resapare-anvelope-camion", label: "Reșapare" },
+  { href: "/service-anvelope-otr", label: "Pe teren" },
+  { href: "/anvelope-otr-second-hand", label: "Stoc OTR" },
+  { href: "/contact", label: "Contact" },
 ] as const;
 
 export const SERVICE_OPTIONS = [

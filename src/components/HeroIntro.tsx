@@ -339,7 +339,16 @@ export default function HeroIntro() {
     };
   }, [mode, state]);
 
-  if (mode === "off") return null;
+  // reduced motion: fără intro, doar un hero static (păstrează și H1-ul paginii)
+  if (mode === "off")
+    return (
+      <section id="acasa" aria-label="Marcelo Tyres" className="relative grid min-h-[70svh] place-content-center bg-[#141618] px-6 pt-24 pb-16 text-center">
+        <h1 className="sr-only">Marcelo Tyres SRL: anvelope OTR, agricole și reșapare camion</h1>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/img/logo-lg.webp" alt="" className="mx-auto h-auto w-[min(520px,86vw)]" />
+        <p className="label mt-6 text-white/70">Anvelope OTR · Agricole · Reșapare camion</p>
+      </section>
+    );
 
   return (
     <section ref={section} id="acasa" aria-label="Intro Marcelo Tyres" className="relative h-[340svh] bg-[#141618] md:h-[430svh]">

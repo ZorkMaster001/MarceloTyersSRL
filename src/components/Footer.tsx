@@ -1,13 +1,15 @@
 import Image from "next/image";
+import Link from "next/link";
 import { LOCATIONS, NAV, PHONE, PHONE_DISPLAY, PHONE_SHORT, waLink } from "@/lib/site";
 import { PhoneIcon, WaIcon } from "./Icons";
 
 const SERVICES = [
-  ["Anvelope OTR și agricole", "#servicii"],
-  ["Reșapare anvelope camion", "#resapare"],
-  ["Reșapare și service OTR", "#resapare"],
-  ["Reparații anvelope", "#servicii"],
-  ["Livrare și montaj", "#teren"],
+  ["Anvelope OTR și agricole", "/anvelope-otr-agricole"],
+  ["Anvelope OTR second hand", "/anvelope-otr-second-hand"],
+  ["Reșapare anvelope camion", "/resapare-anvelope-camion"],
+  ["Reparații anvelope", "/reparatii-anvelope"],
+  ["Service OTR pe teren", "/service-anvelope-otr"],
+  ["Despre noi", "/despre-noi"],
 ] as const;
 
 const PinIcon = () => (
@@ -74,7 +76,7 @@ export default function Footer() {
           <ul className="mt-5 grid gap-2.5 text-[15px] text-mute">
             {NAV.map((n) => (
               <li key={n.href}>
-                <a className="transition-colors hover:text-white" href={n.href}>{n.label}</a>
+                <Link className="transition-colors hover:text-white" href={n.href}>{n.label}</Link>
               </li>
             ))}
           </ul>
@@ -85,7 +87,7 @@ export default function Footer() {
           <ul className="mt-5 grid gap-2.5 text-[15px] text-mute">
             {SERVICES.map(([t, h]) => (
               <li key={t}>
-                <a className="transition-colors hover:text-white" href={h}>{t}</a>
+                <Link className="transition-colors hover:text-white" href={h}>{t}</Link>
               </li>
             ))}
           </ul>
@@ -124,12 +126,22 @@ export default function Footer() {
         </p>
       </div>
 
-      <div className="wrap flex flex-col justify-between gap-3 border-t border-white/[.07] pt-6 text-[13px] text-white/40 sm:flex-row sm:items-center">
+      <div className="wrap flex flex-col justify-between gap-4 border-t border-white/[.07] pt-6 text-[13px] text-white/40 lg:flex-row lg:items-center">
         <span>© 2026 MARCELO TYRES SRL. Toate drepturile rezervate.</span>
+        {/* semnătura agenției */}
+        <span className="flex items-center gap-1.5">
+          Made with
+          <svg viewBox="0 0 24 24" className="size-3.5 fill-brand-red" role="img" aria-label="love"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z" /></svg>
+          by
+          <span className="ml-0.5 inline-flex items-center gap-1.5 rounded-full bg-white/[.05] py-1 pr-3 pl-2 font-semibold tracking-wide text-white/80 ring-1 ring-white/[.08]">
+            <Image src="/img/aievea.webp" alt="" width={240} height={179} className="h-[16px] w-auto" />
+            Aievea
+          </span>
+        </span>
         <span className="flex items-center gap-5">
           <a className="hover:text-white" href="https://anpc.ro" target="_blank" rel="noopener">ANPC</a>
           <a className="hover:text-white" href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">SOL</a>
-          <a className="flex items-center gap-1.5 text-white/60 hover:text-white" href="#acasa">
+          <a className="flex items-center gap-1.5 text-white/60 hover:text-white" href="#sus">
             Sus
             <svg viewBox="0 0 24 24" className="size-3.5 fill-none stroke-current [stroke-width:2.4]" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </a>

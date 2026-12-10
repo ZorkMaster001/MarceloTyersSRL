@@ -1,26 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import Reveal from "./Reveal";
+import { HOME_QA, type QA } from "@/lib/pages";
 
-const QA = [
-  ["Ce dimensiuni de anvelope de camion reșapați?", "Reșapăm anvelope de camion în toate dimensiunile. Spune-ne dimensiunea (o găsești pe flancul anvelopei, de ex. 315/80 R22.5) și îți confirmăm imediat."],
-  ["Aveți anvelope OTR second hand pe stoc?", "Da, avem în permanență anvelope OTR și agricole second hand, verificate înainte de vânzare. Stocul se schimbă des, așa că întreabă-ne de dimensiunea de care ai nevoie."],
-  ["Puteți veni la utilaj, pe șantier sau în carieră?", "Da. Facem livrare cu transport propriu și intervenții de montaj și service direct la locul de muncă. Spune-ne locația și utilajul."],
-  ["De unde știu dacă anvelopa mea merită reșapată?", "Totul depinde de starea carcasei. O inspectăm și îți spunem sincer dacă merită reșapată, reparată sau înlocuită. Alegi varianta cea mai economică."],
-  ["Cum aflu prețul?", "Cel mai rapid: sună-ne sau trimite pe WhatsApp dimensiunea și, dacă poți, o poză cu anvelopa. Revenim cu prețul cât mai repede."],
-  ["Unde vă găsim?", "Sediul este în Techirghiol, jud. Constanța (Str. Alunului nr. 2), iar punctul de lucru în Abrud, jud. Alba (Str. Decebal nr. 11). Livrăm în toată țara."],
-];
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: QA.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
-};
-
-export default function Faq() {
+export default function Faq({ items = HOME_QA }: { items?: readonly QA[] }) {
   const [open, setOpen] = useState<number | null>(0);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  };
   return (
     <section id="intrebari" className="sec bg-paper-2 text-text">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -31,7 +22,7 @@ export default function Faq() {
           </Reveal>
         </header>
         <div className="grid gap-3">
-          {QA.map(([q, a], i) => {
+          {items.map(([q, a], i) => {
             const on = open === i;
             return (
               <Reveal key={q} delay={i * 0.04} className="rounded-xl bg-white px-5 shadow-[0_18px_40px_-32px_rgba(0,0,0,.35)] lg:px-7">
@@ -52,20 +43,17 @@ export default function Faq() {
                     </span>
                   </button>
                 </h3>
-                <AnimatePresence initial={false}>
-                  {on && (
-                    <motion.div
-                      id={`faq-${i}`}
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.45, ease: [0.2, 0.75, 0.15, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <p className="max-w-[60ch] pb-6 pr-12 text-[16px] text-gray">{a}</p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {/* răspunsul rămâne mereu în HTML (indexat de Google / AI), doar se pliază */}
+                <motion.div
+                  id={`faq-${i}`}
+                  initial={false}
+                  animate={on ? { height: "auto", opacity: 1 } : { height: 0, opacity: 0 }}
+                  transition={{ duration: 0.45, ease: [0.2, 0.75, 0.15, 1] }}
+                  className="overflow-hidden"
+                  aria-hidden={!on}
+                >
+                  <p className="max-w-[60ch] pb-6 pr-12 text-[16px] text-gray">{a}</p>
+                </motion.div>
               </Reveal>
             );
           })}

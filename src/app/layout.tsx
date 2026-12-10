@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
+import JsonLd from "@/components/JsonLd";
+import { LOCATIONS, PHONE, SITE_NAME, SITE_URL, abs } from "@/lib/site";
 import "./globals.css";
 
 const sans = Archivo({
@@ -14,23 +16,27 @@ const title = "Marcelo Tyres SRL | Anvelope OTR, agricole și reșapare camion";
 const description =
   "Marcelo Tyres SRL: anvelope OTR și agricole (noi și second hand), reșapare anvelope camion în toate dimensiunile, reșapare și service anvelope OTR, reparații, livrare și montaj. Techirghiol (CT) și Abrud (AB). Tel. 0728 290 270.";
 
-// domeniul public: NEXT_PUBLIC_SITE_URL (când avem host/domeniu propriu), altfel domeniul Vercel
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title,
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: `%s | ${SITE_NAME}` },
   description,
+  applicationName: SITE_NAME,
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
+  category: "Anvelope și service auto",
+  formatDetection: { telephone: true, address: true },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   openGraph: {
     type: "website",
     locale: "ro_RO",
+    siteName: SITE_NAME,
     title,
     description:
       "Vânzare anvelope OTR și agricole, reșapare camion în toate dimensiunile, service OTR, livrare și montaj.",
-    images: [{ url: "/img/og.jpg", width: 1200, height: 630 }],
+    images: [{ url: "/img/og.jpg", width: 1200, height: 630, alt: "Marcelo Tyres SRL, anvelope OTR, agricole și reșapare camion" }],
   },
+  twitter: { card: "summary_large_image", title, description, images: ["/img/og.jpg"] },
 };
 
 export const viewport: Viewport = {
@@ -38,35 +44,66 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/* Date structurate pentru Google și asistenții AI: firma, cele două locații, site-ul. */
+const ORG = `${abs("/")}#firma`;
+const SERVICES_OFFERED = [
+  "Anvelope OTR noi și second hand",
+  "Anvelope agricole",
+  "Anvelope camion",
+  "Reșapare anvelope camion în toate dimensiunile",
+  "Reșapare anvelope OTR",
+  "Service anvelope OTR pe teren",
+  "Reparații anvelope",
+  "Livrare și montaj anvelope",
+];
+const place = (l: (typeof LOCATIONS)[number], region: string, id: string) => ({
+  "@type": "TireShop",
+  "@id": `${abs("/")}#${id}`,
+  name: `${SITE_NAME}, ${l.tag.toLowerCase()} ${l.city}`,
+  parentOrganization: { "@id": ORG },
+  url: abs("/contact"),
+  telephone: PHONE,
+  image: abs("/img/og.jpg"),
+  address: { "@type": "PostalAddress", streetAddress: l.street, addressLocality: l.city, addressRegion: region, addressCountry: "RO" },
+  hasMap: l.maps,
+  areaServed: { "@type": "Country", name: "România" },
+});
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "TireShop",
-  name: "Marcelo Tyres SRL",
-  image: "/img/og.jpg",
-  logo: "/img/logo.webp",
-  telephone: "+40728290270",
-  description:
-    "Anvelope OTR și agricole, reșapare anvelope camion în toate dimensiunile, reșapare și service anvelope OTR, reparații anvelope, livrare și montaj.",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Str. Alunului nr. 2",
-    addressLocality: "Techirghiol",
-    addressRegion: "Constanța",
-    addressCountry: "RO",
-  },
-  department: {
-    "@type": "TireShop",
-    name: "Marcelo Tyres SRL, punct de lucru Abrud",
-    telephone: "+40728290270",
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Str. Decebal nr. 11",
-      addressLocality: "Abrud",
-      addressRegion: "Alba",
-      addressCountry: "RO",
+  "@graph": [
+    {
+      "@type": ["Organization", "TireShop"],
+      "@id": ORG,
+      name: SITE_NAME,
+      legalName: "MARCELO TYRES SRL",
+      url: abs("/"),
+      logo: abs("/img/logo-180.png"),
+      image: abs("/img/og.jpg"),
+      telephone: PHONE,
+      description:
+        "Firmă specializată în anvelope grele: anvelope OTR și agricole noi și second hand, reșapare anvelope camion în toate dimensiunile, reșapare și service anvelope OTR, reparații, livrare și montaj în toată țara.",
+      address: { "@type": "PostalAddress", streetAddress: LOCATIONS[0].street, addressLocality: LOCATIONS[0].city, addressRegion: "Constanța", addressCountry: "RO" },
+      areaServed: { "@type": "Country", name: "România" },
+      knowsAbout: ["anvelope OTR", "anvelope agricole", "anvelope camion", "reșapare anvelope", "reparații anvelope", "service anvelope OTR"],
+      contactPoint: { "@type": "ContactPoint", telephone: PHONE, contactType: "customer service", availableLanguage: ["ro"], areaServed: "RO" },
+      department: [{ "@id": `${abs("/")}#techirghiol` }, { "@id": `${abs("/")}#abrud` }],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Produse și servicii",
+        itemListElement: SERVICES_OFFERED.map((n) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: n } })),
+      },
     },
-  },
-  areaServed: "RO",
+    place(LOCATIONS[0], "Constanța", "techirghiol"),
+    place(LOCATIONS[1], "Alba", "abrud"),
+    {
+      "@type": "WebSite",
+      "@id": `${abs("/")}#website`,
+      url: abs("/"),
+      name: SITE_NAME,
+      inLanguage: "ro-RO",
+      publisher: { "@id": ORG },
+    },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -77,11 +114,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={sans.variable}
     >
-      <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
+      <body id="sus">
+        <JsonLd data={jsonLd} />
         <a
           href="#continut"
           className="fixed -left-[999px] top-2 z-[300] rounded-lg bg-accent px-4 py-2.5 font-bold text-text focus:left-2"

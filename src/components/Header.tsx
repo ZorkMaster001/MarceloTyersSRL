@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
@@ -8,15 +10,15 @@ import { LOCATIONS, NAV, PHONE, PHONE_SHORT, waLink } from "@/lib/site";
 import { PhoneIcon, WaIcon } from "./Icons";
 
 const ease = [0.2, 0.75, 0.15, 1] as const;
-const REVEAL = 0.75; // butoanele apar după wipe-ul fundalului (1.1 s)
+const MLink = motion.create(Link);
 
 const DESC: Record<string, string> = {
-  "#servicii": "Vânzare, reșapare, service și montaj",
-  "#gama": "OTR, camion și reșapate",
-  "#resapare": "Anvelope de camion, toate dimensiunile",
-  "#teren": "Intervenții în carieră, șantier și fermă",
-  "#stoc": "Anvelope OTR și agricole second hand",
-  "#locatii": "Techirghiol și Abrud",
+  "/servicii": "Vânzare, reșapare, service și montaj",
+  "/anvelope-otr-agricole": "OTR, agricole și camion, noi și second hand",
+  "/resapare-anvelope-camion": "Camion în toate dimensiunile și OTR",
+  "/service-anvelope-otr": "Intervenții în carieră, șantier și fermă",
+  "/anvelope-otr-second-hand": "Anvelope OTR și agricole second hand",
+  "/contact": "Techirghiol și Abrud",
 };
 const MENU = NAV.map((n) => ({ ...n, desc: DESC[n.href] ?? "" }));
 const TRUST = [
@@ -25,13 +27,16 @@ const TRUST = [
   `Două puncte de lucru: ${LOCATIONS.map((l) => l.city).join(" și ")}`,
 ];
 
-export default function Header() {
-  const [solid, setSolid] = useState(false);
-  const [done, setDone] = useState(false);
+/* instant: pagini fără intro (navbar-ul apare direct) */
+export default function Header({ instant = false }: { instant?: boolean }) {
+  const REVEAL = instant ? 0 : 0.75; // pe prima pagină butoanele apar după wipe-ul fundalului (1.1 s)
+  const [solid, setSolid] = useState(instant);
+  const [done, setDone] = useState(instant);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState<string | null>(null);
+  const path = usePathname();
+  const active = NAV.some((n) => n.href === path) ? path : null;
   const lenis = useLenis();
   const show = done || open;
 
@@ -60,20 +65,6 @@ export default function Header() {
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-intro"] });
     update();
     return () => { removeEventListener("scroll", onScroll); mo.disconnect(); };
-  }, []);
-
-  useEffect(() => {
-    const els = NAV.map((n) => document.getElementById(n.href.slice(1))).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (ents) => ents.forEach((e) => e.isIntersecting && setActive(`#${e.target.id}`)),
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    const clear = () => {
-      if (els[0] && scrollY + innerHeight * 0.5 < els[0].offsetTop) setActive(null);
-    };
-    addEventListener("scroll", clear, { passive: true });
-    return () => { io.disconnect(); removeEventListener("scroll", clear); };
   }, []);
 
   useEffect(() => {
@@ -128,7 +119,7 @@ export default function Header() {
         )}
 
         <div className="relative mx-auto flex h-14 w-full max-w-[1080px] items-center gap-5 px-4 lg:h-[60px] lg:px-5">
-          <a href="#acasa" aria-label="Marcelo Tyres SRL, acasă" className="shrink-0">
+          <Link href="/" aria-label="Marcelo Tyres SRL, acasă" className="shrink-0">
             <Image
               id="hdr-logo"
               src="/img/logo.webp"
@@ -138,7 +129,7 @@ export default function Header() {
               preload
               className="h-auto w-[104px] lg:w-[122px]"
             />
-          </a>
+          </Link>
 
           {/* cât rulează intro-ul bara e goală; după wipe-ul fundalului apar butoanele, pe rând */}
           <nav aria-label="Meniu principal" aria-hidden={!show} className={`mx-auto hidden lg:block ${show ? "" : "pointer-events-none"}`}>
@@ -153,13 +144,13 @@ export default function Header() {
                     animate={show ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: -10, filter: "blur(4px)" }}
                     transition={{ duration: 0.5, delay: show ? REVEAL + i * 0.06 : 0, ease }}
                   >
-                    <a
+                    <Link
                       href={n.href}
-                      aria-current={on ? "true" : undefined}
+                      aria-current={on ? "page" : undefined}
                       className={`relative z-10 flex h-9 items-center rounded-lg px-3 text-[13.5px] font-semibold transition-[color,filter] duration-300 xl:px-3.5 ${on ? "text-text" : "bg-gradient-to-b from-[#3b3f45] to-[#1c1e22] text-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,.14),0_6px_14px_-6px_rgba(0,0,0,.8)] ring-1 ring-black/60 hover:brightness-125 hover:text-white"}`}
                     >
                       {n.label}
-                    </a>
+                    </Link>
                     {on && (
                       <motion.span
                         layoutId="nav-active"
@@ -235,7 +226,7 @@ export default function Header() {
                 {MENU.map((n, i) => {
                   const on = active === n.href;
                   return (
-                    <motion.a
+                    <MLink
                       key={n.href}
                       href={n.href}
                       onClick={() => setOpen(false)}
@@ -249,7 +240,7 @@ export default function Header() {
                         {on && <span className="size-1.5 rounded-full bg-accent" />}
                       </span>
                       <span className="mt-0.5 block text-[13.5px] text-mute">{n.desc}</span>
-                    </motion.a>
+                    </MLink>
                   );
                 })}
               </nav>

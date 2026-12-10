@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import Reveal from "./Reveal";
 import { LOCATIONS } from "@/lib/site";
 
@@ -26,12 +27,12 @@ export function Tag({ children, light = false }: { children: React.ReactNode; li
 
 /* ---------------- Servicii (secțiune deschisă) ---------------- */
 const SERVICES = [
-  { ic: "ic-anv-otr", t: "Anvelope OTR și agricole", d: "Pentru încărcătoare, buldoexcavatoare, dumpere, tractoare și utilaje agricole, noi și second hand.", href: "#gama" },
-  { ic: "ic-anv-camion", t: "Reșapare anvelope camion", d: "Toate dimensiunile. Carcasă verificată, bandă de rulare nouă, cost mult sub o anvelopă nouă.", href: "#resapare" },
-  { ic: "ic-resapare", t: "Reșapare anvelope OTR", d: "Readucem în exploatare anvelopele mari de utilaj, cu economie serioasă pe flotă.", href: "#resapare" },
-  { ic: "ic-utilaj", t: "Service anvelope OTR", d: "Demontare, montare și intervenții direct în carieră, pe șantier sau la fermă.", href: "#teren" },
-  { ic: "ic-garantie", t: "Reparații anvelope", d: "Tăieturi, înțepături și flancuri afectate, reparate profesional și verificate.", href: "#oferta" },
-  { ic: "ic-camion", t: "Livrare și montaj", d: "Transport propriu și montaj la fața locului, cu echipament pentru dimensiuni mari.", href: "#teren" },
+  { ic: "ic-anv-otr", t: "Anvelope OTR și agricole", d: "Pentru încărcătoare, buldoexcavatoare, dumpere, tractoare și utilaje agricole, noi și second hand.", href: "/anvelope-otr-agricole" },
+  { ic: "ic-anv-camion", t: "Reșapare anvelope camion", d: "Toate dimensiunile. Carcasă verificată, bandă de rulare nouă, cost mult sub o anvelopă nouă.", href: "/resapare-anvelope-camion" },
+  { ic: "ic-resapare", t: "Reșapare anvelope OTR", d: "Readucem în exploatare anvelopele mari de utilaj, cu economie serioasă pe flotă.", href: "/resapare-anvelope-camion" },
+  { ic: "ic-utilaj", t: "Service anvelope OTR", d: "Demontare, montare și intervenții direct în carieră, pe șantier sau la fermă.", href: "/service-anvelope-otr" },
+  { ic: "ic-garantie", t: "Reparații anvelope", d: "Tăieturi, înțepături și flancuri afectate, reparate profesional și verificate.", href: "/reparatii-anvelope" },
+  { ic: "ic-camion", t: "Livrare și montaj", d: "Transport propriu și montaj la fața locului, cu echipament pentru dimensiuni mari.", href: "/service-anvelope-otr" },
 ] as const;
 
 export function Services() {
@@ -50,7 +51,7 @@ export function Services() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {SERVICES.map((s, i) => (
             <Reveal key={s.t} delay={(i % 3) * 0.07}>
-              <a
+              <Link
                 href={s.href}
                 className="group flex h-full gap-5 rounded-xl bg-white p-5 shadow-[0_18px_40px_-30px_rgba(0,0,0,.35)] transition-[transform,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(0,0,0,.4)] sm:flex-col sm:gap-0 sm:p-7"
               >
@@ -65,7 +66,7 @@ export function Services() {
                   <h3 className="heading text-[19px] sm:text-[21px]">{s.t}</h3>
                   <p className="mt-2 text-[14.5px] leading-relaxed text-gray sm:text-[15px]">{s.d}</p>
                 </div>
-              </a>
+              </Link>
             </Reveal>
           ))}
         </div>
@@ -169,18 +170,20 @@ export function Retread() {
               as="li"
               key={h}
               delay={i * 0.06}
-              className={`flex items-center gap-4 rounded-xl bg-gradient-to-b from-white/[.06] to-white/[.02] p-4 ring-1 ring-white/[.07] sm:block sm:p-5 ${i === 4 ? "sm:col-span-2 lg:col-span-1" : ""}`}
+              className={`flex items-start gap-4 rounded-xl bg-gradient-to-b from-white/[.06] to-white/[.02] p-5 ring-1 ring-white/[.07] sm:block sm:p-6 ${i === 4 ? "sm:col-span-2 lg:col-span-1" : ""}`}
             >
               <Image
                 src={`/img/brand/step-0${i + 1}.webp`}
-                alt={`Pasul ${i + 1}`}
+                alt=""
                 width={360}
                 height={180}
-                className="h-auto w-[78px] shrink-0 drop-shadow-[0_10px_16px_rgba(0,0,0,.7)] sm:w-[96px]"
+                className="mt-0.5 h-auto w-[56px] shrink-0 drop-shadow-[0_8px_12px_rgba(0,0,0,.7)] sm:w-[64px]"
               />
               <div>
-                <h3 className="text-[16px] leading-snug font-semibold text-white sm:mt-4 sm:text-[16.5px]">{h}</h3>
-                <p className="mt-1 text-[14px] text-white/60 sm:mt-1.5 sm:text-[14.5px]">{p}</p>
+                <h3 className="text-[18px] leading-snug font-semibold text-white sm:mt-4 sm:text-[18.5px]">
+                  <span className="sr-only">Pasul {i + 1}: </span>{h}
+                </h3>
+                <p className="mt-1.5 text-[15px] leading-relaxed text-white/65 sm:mt-2 sm:text-[15.5px]">{p}</p>
               </div>
             </Reveal>
           ))}

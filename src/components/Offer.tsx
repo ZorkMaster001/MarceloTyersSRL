@@ -24,20 +24,22 @@ export default function Offer() {
             Pentru o ofertă exactă, trece dimensiunea anvelopei. O găsești scrisă pe flancul ei.
           </Reveal>
 
-          <ol className="relative mt-10 grid gap-7">
-            <span aria-hidden="true" className="absolute top-8 bottom-8 left-[46px] w-px bg-gradient-to-b from-accent/70 via-white/15 to-transparent sm:left-[54px]" />
+          {/* pași: număr mic, pe aceeași coloană, legat de o linie; textul are greutatea vizuală */}
+          <ol className="relative mt-10 grid gap-8">
+            <span aria-hidden="true" className="absolute top-10 bottom-6 left-[31px] w-px bg-gradient-to-b from-accent/70 via-white/15 to-transparent sm:left-[35px]" />
             {STEPS.map(([t, d], i) => (
-              <Reveal as="li" key={t} delay={i * 0.08} className="relative grid grid-cols-[92px_1fr] items-center gap-4 sm:grid-cols-[108px_1fr]">
+              <Reveal as="li" key={t} delay={i * 0.08} className="relative grid grid-cols-[62px_1fr] items-start gap-5 sm:grid-cols-[70px_1fr] sm:gap-6">
                 <Image
                   src={`/img/brand/step-0${i + 1}.webp`}
-                  alt={`Pasul ${i + 1}`}
+                  alt=""
                   width={360}
                   height={180}
-                  className="h-auto w-full drop-shadow-[0_14px_22px_rgba(0,0,0,.7)]"
+                  className="relative mt-0.5 h-auto w-full drop-shadow-[0_10px_16px_rgba(0,0,0,.7)]"
                 />
                 <span>
-                  <span className="block text-[17px] font-semibold text-white">{t}</span>
-                  <span className="mt-1 block text-[14.5px] leading-relaxed text-white/60">{d}</span>
+                  <span className="sr-only">Pasul {i + 1}: </span>
+                  <span className="block text-[19px] leading-snug font-semibold text-white sm:text-[20px]">{t}</span>
+                  <span className="mt-1.5 block max-w-[42ch] text-[15.5px] leading-relaxed text-white/65 sm:text-[16px]">{d}</span>
                 </span>
               </Reveal>
             ))}
