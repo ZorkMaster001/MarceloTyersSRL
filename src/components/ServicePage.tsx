@@ -8,8 +8,21 @@ import Reveal from "./Reveal";
 import IntroDone from "./IntroDone";
 import JsonLd from "./JsonLd";
 import { PhoneIcon, WaIcon } from "./Icons";
+import { Marquee } from "./Sections";
 import { PAGES, type PageData, type Slug } from "@/lib/pages";
 import { PHONE, PHONE_SHORT, SITE_NAME, abs, waLink } from "@/lib/site";
+
+// fundalul hero-ului pentru fiecare pagină (poze reale unde avem)
+const HERO: Partial<Record<Slug, string>> = {
+  "anvelope-otr-agricole": "/img/otr-stoc.webp",
+  "anvelope-otr-second-hand": "/img/otr-second-hand.webp",
+  "resapare-anvelope-camion": "/img/resapare-camion.webp",
+  "reparatii-anvelope": "/video/reparatii.webp",
+  "service-anvelope-otr": "/img/brand/hero.webp",
+  "despre-noi": "/video/diplome-poster.webp",
+  servicii: "/img/brand/loading-bg.webp",
+  contact: "/img/brand/loading-bg.webp",
+};
 
 export function pageMetadata(slug: Slug): Metadata {
   const p = PAGES[slug];
@@ -67,20 +80,23 @@ export default function ServicePage({ slug, children }: { slug: Slug; children?:
       <IntroDone />
       <JsonLd data={ld} />
       <main id="continut" className="page-in">
-        <section className="relative isolate overflow-hidden bg-ink pt-[clamp(120px,14vw,170px)] pb-[clamp(56px,7vw,96px)]">
-          <Image src="/img/brand/textura.webp" alt="" fill sizes="100vw" aria-hidden="true" className="-z-20 object-cover opacity-[.18]" />
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_70%_at_85%_10%,rgba(244,180,0,.14),transparent_70%),linear-gradient(180deg,transparent_40%,var(--color-ink)_100%)]" />
+        {/* hero ca pe prima pagină: poză pe tot ecranul, titlu mare, intrare animată */}
+        <section className="relative isolate flex min-h-[82svh] items-end overflow-hidden bg-ink pt-28 pb-[clamp(48px,7vw,96px)] lg:min-h-[88svh]">
+          <Image src={HERO[slug] ?? "/img/brand/hero.webp"} alt="" fill preload sizes="100vw" className="hero-zoom -z-20 object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(15,17,19,.92)_0%,rgba(15,17,19,.7)_42%,rgba(15,17,19,.2)_100%),linear-gradient(180deg,rgba(15,17,19,.55)_0%,transparent_30%,transparent_60%,var(--color-ink)_100%)]" />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1 bg-gradient-to-r from-brand-red via-accent to-transparent opacity-80" />
           <div className="wrap">
-            <p className="label inline-flex items-center gap-2 text-[11px] text-accent"><span className="size-1.5 bg-accent" />{p.kicker}</p>
-            <h1 className="h2-display mt-4 max-w-[20ch]">{p.h1}</h1>
-            <p className="lead mt-5 max-w-[62ch] text-mute">{p.lead}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <p className="hero-in label inline-flex items-center gap-2 text-[11px] text-accent" style={{ animationDelay: ".05s" }}><span className="size-1.5 bg-accent" />{p.kicker}</p>
+            <h1 className="hero-in heading mt-5 max-w-[18ch] text-[clamp(40px,6.2vw,92px)] leading-[.95] text-white" style={{ animationDelay: ".15s" }}>{p.h1}</h1>
+            <p className="hero-in lead mt-6 max-w-[58ch] text-white/75" style={{ animationDelay: ".3s" }}>{p.lead}</p>
+            <div className="hero-in mt-9 flex flex-wrap gap-3" style={{ animationDelay: ".45s" }}>
               <a href="#oferta" data-svc={svc} className="btn btn-primary">Cere ofertă</a>
-              <a href={`tel:${PHONE}`} className="btn bg-white/[.07] text-white ring-1 ring-white/10 hover:bg-white/[.12]"><PhoneIcon className="size-4" /> {PHONE_SHORT}</a>
+              <a href={`tel:${PHONE}`} className="btn bg-white/[.1] text-white ring-1 ring-white/15 backdrop-blur-sm hover:bg-white/[.16]"><PhoneIcon className="size-4" /> {PHONE_SHORT}</a>
               <a href={waLink(`Bună ziua! Aș dori informații despre: ${p.crumb}.`)} target="_blank" rel="noopener" className="btn bg-wa text-white hover:brightness-110"><WaIcon className="size-4" /> WhatsApp</a>
             </div>
           </div>
         </section>
+        <Marquee />
 
         {p.blocks.length > 0 && (
           <section className="sec bg-paper text-text">
