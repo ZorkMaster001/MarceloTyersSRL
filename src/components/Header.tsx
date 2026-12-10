@@ -27,15 +27,17 @@ const TRUST = [
   `Două puncte de lucru: ${LOCATIONS.map((l) => l.city).join(" și ")}`,
 ];
 
-/* instant: pagini fără intro (navbar-ul apare direct) */
-export default function Header({ instant = false }: { instant?: boolean }) {
+/* Navbar-ul stă în layout (nu se recreează la schimbarea paginii), așa că pastila
+   tab-ului activ alunecă lin până la pagina nouă. Pe prima pagină apare după intro. */
+export default function Header() {
+  const path = usePathname();
+  const instant = path !== "/";
   const REVEAL = instant ? 0 : 0.75; // pe prima pagină butoanele apar după wipe-ul fundalului (1.1 s)
   const [solid, setSolid] = useState(instant);
   const [done, setDone] = useState(instant);
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const path = usePathname();
   const active = NAV.some((n) => n.href === path) ? path : null;
   const lenis = useLenis();
   const show = done || open;

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Archivo } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
 import JsonLd from "@/components/JsonLd";
+import Header from "@/components/Header";
 import { LOCATIONS, PHONE, SITE_NAME, SITE_URL, abs } from "@/lib/site";
 import "./globals.css";
 
@@ -122,7 +123,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Sari la conținut
         </a>
-        <SmoothScroll>{children}</SmoothScroll>
+        <SmoothScroll>
+          <Header />
+          {children}
+        </SmoothScroll>
       </body>
     </html>
   );

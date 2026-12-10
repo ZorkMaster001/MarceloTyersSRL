@@ -127,22 +127,20 @@ export default function HeroIntro() {
 
     const order = [0, FRAMES - 1, ...Array.from({ length: FRAMES - 2 }, (_, i) => i + 1)];
     let cancelled = false;
-    (async () => {
-      for (let k = 0; k < order.length && !cancelled; k += 6) {
-        await Promise.all(
-          order.slice(k, k + 6).map(
-            (i) =>
-              new Promise<void>((res) => {
-                const im = new Image();
-                im.decoding = "async";
-                im.src = `/intro/${set}/${String(i + 1).padStart(3, "0")}.webp`;
-                im.onload = () => { imgs[i] = im; dirty = true; loaded++; report(); res(); };
-                im.onerror = () => { loaded++; report(); res(); };
-              }),
-          ),
-        );
-      }
-    })();
+    // flux continuu: 8 descărcări în paralel, fiecare loc liber pornește imediat următorul cadru
+    // (înainte: loturi de câte 6 care se așteptau între ele → cel mai lent cadru bloca tot lotul)
+    let next = 0;
+    const pump = () => {
+      if (cancelled || next >= order.length) return;
+      const i = order[next++];
+      const im = new Image();
+      im.decoding = "async";
+      if (next <= 12) im.fetchPriority = "high"; // primele cadre: necesare pentru preloader
+      im.onload = () => { imgs[i] = im; dirty = true; loaded++; report(); pump(); };
+      im.onerror = () => { loaded++; report(); pump(); };
+      im.src = `/intro/${set}/${String(i + 1).padStart(3, "0")}.webp`;
+    };
+    for (let k = 0; k < 8; k++) pump();
 
     const st = ScrollTrigger.create({
       trigger: sec,

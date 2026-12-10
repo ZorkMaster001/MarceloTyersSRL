@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
-import Header from "./Header";
 import Footer from "./Footer";
 import ContactFab from "./ContactFab";
 import Faq from "./Faq";
@@ -68,20 +66,12 @@ export default function ServicePage({ slug, children }: { slug: Slug; children?:
     <>
       <IntroDone />
       <JsonLd data={ld} />
-      <Header instant />
-      <main id="continut">
+      <main id="continut" className="page-in">
         <section className="relative isolate overflow-hidden bg-ink pt-[clamp(120px,14vw,170px)] pb-[clamp(56px,7vw,96px)]">
           <Image src="/img/brand/textura.webp" alt="" fill sizes="100vw" aria-hidden="true" className="-z-20 object-cover opacity-[.18]" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_70%_at_85%_10%,rgba(244,180,0,.14),transparent_70%),linear-gradient(180deg,transparent_40%,var(--color-ink)_100%)]" />
           <div className="wrap">
-            <nav aria-label="Breadcrumb">
-              <ol className="flex flex-wrap items-center gap-2 text-[13px] text-mute">
-                <li><Link href="/" className="transition-colors hover:text-white">Acasă</Link></li>
-                <li aria-hidden="true" className="text-white/25">/</li>
-                <li aria-current="page" className="text-white/80">{p.crumb}</li>
-              </ol>
-            </nav>
-            <p className="label mt-8 inline-flex items-center gap-2 text-[11px] text-accent"><span className="size-1.5 bg-accent" />{p.kicker}</p>
+            <p className="label inline-flex items-center gap-2 text-[11px] text-accent"><span className="size-1.5 bg-accent" />{p.kicker}</p>
             <h1 className="h2-display mt-4 max-w-[20ch]">{p.h1}</h1>
             <p className="lead mt-5 max-w-[62ch] text-mute">{p.lead}</p>
             <div className="mt-8 flex flex-wrap gap-3">

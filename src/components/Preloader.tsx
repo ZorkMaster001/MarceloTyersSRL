@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
+import { preload } from "react-dom";
 
 /* ---------------------------------------------------------------
    Ecran de încărcare: fundal de brand, logo și bara de progres.
@@ -28,6 +29,10 @@ function Bar({ barRef }: { barRef: React.RefObject<HTMLDivElement | null> }) {
 }
 
 export default function Preloader() {
+  // primele lucruri pe care le cere browserul: fundalul și logo-ul ecranului de încărcare
+  preload("/img/logo-lg.webp", { as: "image", fetchPriority: "high" });
+  preload("/img/brand/loading-bg.webp?v=2", { as: "image", fetchPriority: "high", media: "(min-width: 768px)" });
+  preload("/img/brand/loading-bg-sm.webp?v=2", { as: "image", fetchPriority: "high", media: "(max-width: 767px)" });
   const [show, setShow] = useState(true);
   const bar = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
@@ -55,7 +60,8 @@ export default function Preloader() {
     const loop = () => {
       const now = performance.now();
       const el = now - t0;
-      const dt = Math.min(0.1, (now - prev) / 1000);
+      // timp real (nu limitat la 0.1 s): pe dispozitive care randează greu bara nu mai rămâne în urmă
+      const dt = Math.min(0.5, (now - prev) / 1000);
       prev = now;
       const goal = reduce || el > MAX_MS ? 1 : target;
       shown += (goal - shown) * (1 - Math.exp(-dt * 9));

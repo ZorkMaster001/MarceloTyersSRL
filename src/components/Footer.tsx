@@ -129,12 +129,10 @@ export default function Footer() {
       <div className="wrap flex flex-col gap-3 border-t border-white/[.07] pt-5 text-[13px] text-white/40 sm:pt-6 lg:flex-row lg:items-center lg:justify-between">
         <span>© 2026 MARCELO TYRES SRL. Toate drepturile rezervate.</span>
         {/* semnătura agenției, discretă, în tonul footer-ului */}
-        <span className="group/aievea flex items-center gap-1.5">
-          Realizat cu
-          <svg viewBox="0 0 24 24" className="size-3.5 fill-brand-red transition-transform duration-300 group-hover/aievea:scale-125" role="img" aria-label="drag"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z" /></svg>
-          de
-          <span className="ml-0.5 inline-flex items-center gap-1.5 font-semibold text-white/70 transition-colors group-hover/aievea:text-white">
-            <Image src="/img/aievea.webp" alt="" width={240} height={179} className="h-[15px] w-auto opacity-85 transition-opacity group-hover/aievea:opacity-100" />
+        <span className="group/aievea flex w-fit items-center gap-2">
+          Made with love by
+          <span className="inline-flex items-center gap-1.5 font-semibold text-white/70 transition-colors group-hover/aievea:text-white">
+            <Image src="/img/aievea.webp" alt="" width={240} height={179} className="h-[16px] w-auto" />
             Aievea
           </span>
         </span>

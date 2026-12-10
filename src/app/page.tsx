@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Header from "@/components/Header";
 import Preloader from "@/components/Preloader";
 import HeroIntro from "@/components/HeroIntro";
 import Reels from "@/components/Reels";
@@ -16,7 +15,6 @@ export default function Home() {
   return (
     <>
       <Preloader />
-      <Header />
       <HeroIntro />
       <main id="continut">
         <Range />
