@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
 import Reveal from "./Reveal";
+import { SoundButton, useSound } from "./SoundToggle";
 
 const REELS = [
   { src: "livrare", tag: "Livrare", cap: "Anvelopele OTR pleacă spre client cu transportul nostru. 🚛", label: "Livrare anvelope OTR cu autoutilitara" },
@@ -22,7 +23,7 @@ function Phone({ r, featured = false }: { r: (typeof REELS)[number]; featured?: 
   const vid = useRef<HTMLVideoElement>(null);
   const prog = useRef<HTMLDivElement>(null);
   const [liked, setLiked] = useState(false);
-  const [muted] = useState(true);
+  const { muted, toggle } = useSound(vid);
 
   useEffect(() => {
     const v = vid.current;
@@ -58,16 +59,18 @@ function Phone({ r, featured = false }: { r: (typeof REELS)[number]; featured?: 
         <div className="relative h-full w-full overflow-hidden rounded-[clamp(28px,3.3vw,40px)] bg-black">
           <video
             ref={vid}
-            muted={muted}
+            muted
             loop
             playsInline
             preload="none"
             poster={`/video/${r.src}.webp`}
             aria-label={r.label}
-            className="absolute inset-0 h-full w-full object-cover"
+            onClick={toggle}
+            className="absolute inset-0 h-full w-full cursor-pointer object-cover"
           >
-            <source src={`/video/${r.src}.mp4`} type="video/mp4" />
+            <source src={`/video/${r.src}.mp4?v=2`} type="video/mp4" />
           </video>
+          <SoundButton muted={muted} onClick={toggle} className="absolute top-[9%] right-[5%] z-[6]" />
 
           {/* insula + bară de stare */}
           <div aria-hidden="true" className="absolute top-[1.6%] left-1/2 z-10 h-[3.6%] w-[32%] -translate-x-1/2 rounded-full bg-black" />
