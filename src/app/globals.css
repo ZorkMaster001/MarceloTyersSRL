@@ -174,3 +174,15 @@ html[data-intro="run"] #hdr-logo { opacity: 0; transform: translateX(-14px) scal
   52% { opacity: .55; }
   54% { opacity: 1; }
 }
+
+/* harta României (secțiunea Locații): traseu animat Abrud – Techirghiol */
+@keyframes ro-flow { to { stroke-dashoffset: -20; } }
+@keyframes ro-run { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+@keyframes ro-pulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+.ro-route { animation: ro-flow 1s linear infinite; }
+.ro-runner { offset-rotate: 0deg; animation: ro-run 3.6s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+.ro-pulse { transform-box: fill-box; transform-origin: center; animation: ro-pulse 2.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .ro-route, .ro-runner, .ro-pulse { animation: none; }
+  .ro-runner { offset-distance: 50%; }
+}

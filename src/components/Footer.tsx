@@ -32,19 +32,19 @@ export default function Footer() {
       <div aria-hidden="true" className="h-2 bg-[repeating-linear-gradient(-45deg,var(--color-accent)_0_14px,#111_14px_28px)] opacity-90" />
 
       {/* CTA */}
-      <div className="wrap grid gap-8 py-[clamp(48px,6vw,80px)] lg:grid-cols-[1.3fr_1fr] lg:items-end">
+      <div className="wrap grid gap-6 py-10 sm:gap-8 sm:py-[clamp(48px,6vw,80px)] lg:grid-cols-[1.3fr_1fr] lg:items-end">
         <div>
           <p className="label text-accent">Răspundem rapid</p>
-          <h2 className="heading mt-4 max-w-[18ch] text-[clamp(32px,4.4vw,60px)] text-white">
+          <h2 className="heading mt-3 max-w-[18ch] text-[clamp(28px,4.4vw,60px)] text-white sm:mt-4">
             Utilaj oprit? <span className="text-white/45">Te punem din nou pe roți.</span>
           </h2>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-          <a href={`tel:${PHONE}`} className="btn btn-primary whitespace-nowrap px-6">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3 lg:justify-end">
+          <a href={`tel:${PHONE}`} className="btn btn-primary whitespace-nowrap px-4 sm:px-6">
             <PhoneIcon className="size-4" /> {PHONE_SHORT}
           </a>
-          <a href={waLink("Bună ziua! Aș dori o ofertă pentru anvelope.")} target="_blank" rel="noopener" className="btn whitespace-nowrap bg-wa px-6 text-white hover:brightness-110">
-            <WaIcon className="size-4" /> Scrie-ne pe WhatsApp
+          <a href={waLink("Bună ziua! Aș dori o ofertă pentru anvelope.")} target="_blank" rel="noopener" className="btn whitespace-nowrap bg-wa px-4 text-white hover:brightness-110 sm:px-6">
+            <WaIcon className="size-4" /> WhatsApp
           </a>
         </div>
       </div>
@@ -54,13 +54,13 @@ export default function Footer() {
       </div>
 
       {/* coloane */}
-      <div className="wrap grid gap-10 py-[clamp(40px,5vw,64px)] sm:grid-cols-2 lg:grid-cols-[1.25fr_.8fr_1fr_1.25fr]">
-        <div className="sm:col-span-2 lg:col-span-1">
-          <Image src="/img/logo.webp" alt="Marcelo Tyres SRL" width={720} height={262} className="h-auto w-[190px]" />
-          <p className="mt-5 max-w-[36ch] text-[15px] leading-relaxed text-mute">
+      <div className="wrap grid grid-cols-2 gap-x-6 gap-y-8 py-9 sm:gap-10 sm:py-[clamp(40px,5vw,64px)] lg:grid-cols-[1.25fr_.8fr_1fr_1.25fr]">
+        <div className="col-span-2 lg:col-span-1">
+          <Image src="/img/logo.webp" alt="Marcelo Tyres SRL" width={720} height={262} className="h-auto w-[150px] sm:w-[190px]" />
+          <p className="mt-5 hidden max-w-[36ch] text-[15px] leading-relaxed text-mute sm:block">
             Anvelope OTR și agricole, reșapare camion în toate dimensiunile, service, reparații, livrare și montaj în toată țara.
           </p>
-          <div className="mt-6 flex items-center gap-3">
+          <div className="mt-6 hidden items-center gap-3 sm:flex">
             <span className="grid size-11 place-content-center overflow-hidden rounded-full bg-[#0b0c0d] ring-2 ring-white/10">
               <Image src="/img/brand/mt-dark.webp" alt="" width={192} height={192} className="size-full object-cover" />
             </span>
@@ -73,7 +73,7 @@ export default function Footer() {
 
         <nav aria-label="Navigare subsol">
           <h3 className="label text-[11px] text-white">Navigare</h3>
-          <ul className="mt-5 grid gap-2.5 text-[15px] text-mute">
+          <ul className="mt-4 grid gap-2 text-[14.5px] text-mute sm:mt-5 sm:gap-2.5 sm:text-[15px]">
             {NAV.map((n) => (
               <li key={n.href}>
                 <Link className="transition-colors hover:text-white" href={n.href}>{n.label}</Link>
@@ -84,7 +84,7 @@ export default function Footer() {
 
         <div>
           <h3 className="label text-[11px] text-white">Servicii</h3>
-          <ul className="mt-5 grid gap-2.5 text-[15px] text-mute">
+          <ul className="mt-4 grid gap-2 text-[14.5px] text-mute sm:mt-5 sm:gap-2.5 sm:text-[15px]">
             {SERVICES.map(([t, h]) => (
               <li key={t}>
                 <Link className="transition-colors hover:text-white" href={h}>{t}</Link>
@@ -93,24 +93,24 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div>
+        <div className="col-span-2 lg:col-span-1">
           <h3 className="label text-[11px] text-white">Contact</h3>
-          <a href={`tel:${PHONE}`} className="heading mt-5 block text-[24px] text-white transition-colors hover:text-accent">{PHONE_DISPLAY}</a>
-          <ul className="mt-5 grid gap-3">
+          <a href={`tel:${PHONE}`} className="heading mt-4 block text-[22px] sm:mt-5 sm:text-[24px] text-white transition-colors hover:text-accent">{PHONE_DISPLAY}</a>
+          <ul className="mt-4 grid gap-2 sm:mt-5 sm:gap-3">
             {LOCATIONS.map((l) => (
               <li key={l.city}>
                 <a
                   href={l.maps}
                   target="_blank"
                   rel="noopener"
-                  className="group flex gap-3 rounded-xl bg-white/[.04] p-3.5 ring-1 ring-white/[.06] transition-colors hover:bg-white/[.07]"
+                  className="group flex gap-3 rounded-xl bg-white/[.04] p-3 ring-1 sm:p-3.5 ring-white/[.06] transition-colors hover:bg-white/[.07]"
                 >
                   <PinIcon />
                   <span className="text-[14px] leading-snug">
                     <span className="font-semibold text-white">{l.city}</span>
                     <span className="ml-2 text-[11.5px] font-semibold tracking-wide text-accent uppercase">{l.tag}</span>
                     <span className="mt-0.5 block text-mute">{l.street}, {l.county}</span>
-                    <span className="mt-1 block text-[12.5px] text-white/50 transition-colors group-hover:text-white">Deschide în Maps →</span>
+                    <span className="mt-1 hidden text-[12.5px] text-white/50 transition-colors group-hover:text-white sm:block">Deschide în Maps →</span>
                   </span>
                 </a>
               </li>
@@ -120,22 +120,22 @@ export default function Footer() {
       </div>
 
       {/* wordmark mare, decupat jos */}
-      <div aria-hidden="true" className="pointer-events-none overflow-hidden">
+      <div aria-hidden="true" className="pointer-events-none hidden overflow-hidden sm:block">
         <p className="heading -mb-[0.22em] text-center text-[clamp(56px,13.5vw,210px)] leading-none whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,.09)]">
           MARCELO TYRES
         </p>
       </div>
 
-      <div className="wrap flex flex-col justify-between gap-4 border-t border-white/[.07] pt-6 text-[13px] text-white/40 lg:flex-row lg:items-center">
+      <div className="wrap flex flex-col gap-3 border-t border-white/[.07] pt-5 text-[13px] text-white/40 sm:pt-6 lg:flex-row lg:items-center lg:justify-between">
         <span>© 2026 MARCELO TYRES SRL. Toate drepturile rezervate.</span>
-        {/* semnătura agenției */}
-        <span className="group/aievea relative inline-flex w-fit items-center gap-3 rounded-full bg-[linear-gradient(110deg,#ff4fb8,#7a5cff_45%,#1fe08a)] p-px shadow-[0_0_0_rgba(0,0,0,0)] transition-shadow duration-500 hover:shadow-[0_0_28px_-4px_rgba(255,79,184,.55),0_0_34px_-6px_rgba(31,224,138,.5)]">
-          <span className="inline-flex items-center gap-2.5 rounded-full bg-[#0d0e11] py-2 pr-4 pl-3 text-[13.5px] text-white/70">
-            Made with
-            <svg viewBox="0 0 24 24" className="size-4 fill-brand-red drop-shadow-[0_0_6px_rgba(215,31,38,.8)] transition-transform duration-500 group-hover/aievea:scale-125" role="img" aria-label="love"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z" /></svg>
-            by
-            <Image src="/img/aievea.webp" alt="" width={240} height={179} className="h-[24px] w-auto transition-transform duration-500 group-hover/aievea:-rotate-6" />
-            <span className="bg-[linear-gradient(110deg,#ff6cc6,#b9a6ff_50%,#3ff0a0)] bg-clip-text text-[15px] font-bold tracking-wide text-transparent">Aievea</span>
+        {/* semnătura agenției, discretă, în tonul footer-ului */}
+        <span className="group/aievea flex items-center gap-1.5">
+          Realizat cu
+          <svg viewBox="0 0 24 24" className="size-3.5 fill-brand-red transition-transform duration-300 group-hover/aievea:scale-125" role="img" aria-label="drag"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.4 7.6 3.6 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.6 0 5.8 3.6 4.5 7.1-1.8 4.8-9.3 9.4-9.3 9.4z" /></svg>
+          de
+          <span className="ml-0.5 inline-flex items-center gap-1.5 font-semibold text-white/70 transition-colors group-hover/aievea:text-white">
+            <Image src="/img/aievea.webp" alt="" width={240} height={179} className="h-[15px] w-auto opacity-85 transition-opacity group-hover/aievea:opacity-100" />
+            Aievea
           </span>
         </span>
         <span className="flex items-center gap-5">
