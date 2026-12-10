@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
-import { LOCATIONS, NAV, PHONE, PHONE_SHORT, waLink } from "@/lib/site";
+import { NAV, PHONE, PHONE_SHORT, waLink } from "@/lib/site";
 import { PhoneIcon, WaIcon } from "./Icons";
 
 const ease = [0.2, 0.75, 0.15, 1] as const;
@@ -20,12 +20,7 @@ const DESC: Record<string, string> = {
   "/anvelope-otr-second-hand": "Anvelope OTR și agricole second hand",
   "/contact": "Techirghiol și Abrud",
 };
-const MENU = NAV.map((n) => ({ ...n, desc: DESC[n.href] ?? "" }));
-const TRUST = [
-  "Livrare și montaj în toată țara",
-  "Reșapare camion în toate dimensiunile",
-  `Două puncte de lucru: ${LOCATIONS.map((l) => l.city).join(" și ")}`,
-];
+const MOBILE = [{ href: "/", label: "Acasă", desc: "Prima pagină" }, ...NAV.map((n) => ({ href: n.href as string, label: n.label as string, desc: DESC[n.href] ?? "" }))];
 
 /* Navbar-ul stă în layout (nu se recreează la schimbarea paginii), așa că pastila
    tab-ului activ alunecă lin până la pagina nouă. Pe prima pagină apare după intro. */
@@ -68,6 +63,10 @@ export default function Header() {
     update();
     return () => { removeEventListener("scroll", onScroll); mo.disconnect(); };
   }, []);
+
+  // meniul de pe telefon se închide singur când se schimbă pagina
+  const [menuPath, setMenuPath] = useState(path);
+  if (menuPath !== path) { setMenuPath(path); setOpen(false); }
 
   useEffect(() => {
     if (open) lenis?.stop(); else lenis?.start();
@@ -216,72 +215,66 @@ export default function Header() {
             role="dialog"
             aria-modal="true"
             aria-label="Meniu"
-            initial={{ clipPath: "inset(0 0 100% 0)" }}
-            animate={{ clipPath: "inset(0 0 0% 0)" }}
-            exit={{ clipPath: "inset(0 0 100% 0)" }}
-            transition={{ duration: 0.55, ease }}
+            // se deschide ca un cerc care pornește din butonul ☰ (dreapta sus) și se închide înapoi în el
+            initial={{ clipPath: "circle(0px at calc(100% - 38px) 40px)" }}
+            animate={{ clipPath: "circle(150vmax at calc(100% - 38px) 40px)" }}
+            exit={{ clipPath: "circle(0px at calc(100% - 38px) 40px)", transition: { duration: 0.5, ease: [0.7, 0, 0.84, 0] } }}
+            transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
             className="fixed inset-0 z-[99] overflow-y-auto overscroll-contain bg-ink pt-20 lg:hidden"
             data-lenis-prevent
           >
-            <div className="wrap flex min-h-full flex-col pt-6 pb-[calc(20px+env(safe-area-inset-bottom))]">
-              <nav aria-label="Meniu mobil" className="grid gap-1">
-                {MENU.map((n, i) => {
-                  const on = active === n.href;
-                  return (
-                    <MLink
-                      key={n.href}
-                      href={n.href}
-                      onClick={() => setOpen(false)}
-                      initial={{ opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 0.12 + i * 0.045, duration: 0.45, ease }}
-                      className={`rounded-xl px-4 py-3 transition-colors active:bg-white/[.06] ${on ? "bg-white/[.05]" : ""}`}
-                    >
-                      <span className={`heading flex items-center gap-2.5 text-[25px] ${on ? "text-accent" : "text-white"}`}>
-                        {n.label}
-                        {on && <span className="size-1.5 rounded-full bg-accent" />}
-                      </span>
-                      <span className="mt-0.5 block text-[13.5px] text-mute">{n.desc}</span>
-                    </MLink>
-                  );
-                })}
+            {/* fundal: textura anvelopei + lumină caldă */}
+            <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-[url(/img/brand/textura.webp)] bg-cover bg-center opacity-[.12]" />
+            <div aria-hidden="true" className="pointer-events-none fixed -top-20 -right-24 size-[420px] rounded-full bg-[radial-gradient(closest-side,rgba(244,180,0,.22),transparent)]" />
+
+            <div className="wrap relative flex min-h-full flex-col pt-4 pb-[calc(20px+env(safe-area-inset-bottom))]">
+              <nav aria-label="Meniu mobil">
+                <ul className="grid">
+                  {MOBILE.map((n, i) => {
+                    const on = path === n.href;
+                    return (
+                      <li key={n.href} className="overflow-hidden border-b border-white/[.07]">
+                        <MLink
+                          href={n.href}
+                          onClick={() => setOpen(false)}
+                          aria-current={on ? "page" : undefined}
+                          initial={{ y: "105%", opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          transition={{ delay: 0.18 + i * 0.055, duration: 0.6, ease }}
+                          className="group relative flex items-center gap-4 py-3.5"
+                        >
+                          {on && <motion.span layoutId="mnav-on" className="absolute top-1/2 -left-[clamp(20px,4vw,48px)] h-8 w-1 -translate-y-1/2 rounded-r bg-accent" />}
+                          <span className={`w-7 shrink-0 font-mono text-[12px] tabular-nums ${on ? "text-accent" : "text-white/35"}`}>{String(i + 1).padStart(2, "0")}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className={`heading block text-[30px] leading-none transition-colors ${on ? "text-accent" : "text-white group-active:text-accent"}`}>{n.label}</span>
+                            {n.desc && <span className="mt-1.5 block truncate text-[13px] text-mute">{n.desc}</span>}
+                          </span>
+                          <svg viewBox="0 0 24 24" className={`size-5 shrink-0 fill-none stroke-current [stroke-width:2] transition-transform duration-300 group-active:translate-x-1 ${on ? "text-accent" : "text-white/40"}`} aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </MLink>
+                      </li>
+                    );
+                  })}
+                </ul>
               </nav>
 
               <motion.div
-                initial={{ opacity: 0, y: 18 }}
+                initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.38, duration: 0.5, ease }}
+                transition={{ delay: 0.18 + MOBILE.length * 0.055 + 0.05, duration: 0.6, ease }}
                 className="mt-auto pt-8"
               >
-                <div className="rounded-2xl bg-ink-3 p-5">
-                  <div className="flex items-center gap-3.5">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-<span aria-hidden="true" className="grid size-12 shrink-0 place-content-center overflow-hidden rounded-full bg-[#0b0c0d] ring-2 ring-white/10"><img src="/img/brand/mt-dark.webp" alt="" className="size-full object-cover" /></span>
-                    <div className="leading-tight">
-                      <p className="text-[15px] font-semibold text-white">Vorbește direct cu un specialist</p>
-                      <p className="mt-1 flex items-center gap-1.5 text-[13px] text-mute">
-                        <span className="size-1.5 rounded-full bg-wa" /> Răspundem la telefon și pe WhatsApp
-                      </p>
-                    </div>
-                  </div>
-                  <a href={`tel:${PHONE}`} className="heading mt-5 block text-[30px] text-white">{PHONE_SHORT}</a>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    <a href={`tel:${PHONE}`} className="btn btn-primary whitespace-nowrap px-4"><PhoneIcon className="size-4" /> Sună acum</a>
-                    <a href={waLink("Bună ziua! Aș dori o ofertă pentru anvelope.")} target="_blank" rel="noopener" className="btn whitespace-nowrap bg-wa px-4 text-white"><WaIcon className="size-4" /> WhatsApp</a>
-                  </div>
-                  <a href="#oferta" onClick={() => setOpen(false)} className="btn mt-2 w-full bg-white/[.06] text-white hover:bg-white/10">
-                    Solicită ofertă scrisă
-                  </a>
+                <p className="label text-[11px] text-white/45">Vorbește direct cu un specialist</p>
+                <a href={`tel:${PHONE}`} className="heading mt-2 block text-[34px] leading-none text-white">{PHONE_SHORT}</a>
+                <div className="mt-5 grid grid-cols-2 gap-2">
+                  <a href={`tel:${PHONE}`} className="btn btn-primary whitespace-nowrap px-4"><PhoneIcon className="size-4" /> Sună acum</a>
+                  <a href={waLink("Bună ziua! Aș dori o ofertă pentru anvelope.")} target="_blank" rel="noopener" className="btn whitespace-nowrap bg-wa px-4 text-white"><WaIcon className="size-4" /> WhatsApp</a>
                 </div>
-
-                <ul className="mt-5 grid gap-2.5 px-1">
-                  {TRUST.map((t) => (
-                    <li key={t} className="flex items-center gap-2.5 text-[13.5px] text-white/70">
-                      <svg viewBox="0 0 20 20" className="size-4 shrink-0 fill-none stroke-accent [stroke-width:2.4]" aria-hidden="true"><path d="M4 10.5l4 4 8-9" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                      {t}
-                    </li>
-                  ))}
-                </ul>
+                <a href="#oferta" onClick={() => setOpen(false)} className="btn mt-2 w-full bg-white/[.07] text-white ring-1 ring-white/10">
+                  Solicită ofertă scrisă
+                </a>
+                <p className="mt-5 text-center text-[12.5px] text-white/45">Techirghiol · Abrud · Livrare în toată țara</p>
               </motion.div>
             </div>
           </motion.div>

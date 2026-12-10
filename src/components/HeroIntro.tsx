@@ -27,10 +27,10 @@ const WheelScene = dynamic(() => import("./intro/WheelScene"), { ssr: false });
 const FRAMES = 150;
 const HERO_OUT = 0.17; // până aici iese roata + logo-ul
 const VID_START = 0.14;
-const VID_END = 0.72; // videoul rulează până aici
-const PASS_END = 0.86; // între VID_END și aici roata trece prin fața textului (legat de scroll)
+const VID_END = 0.64; // videoul rulează până aici
+const PASS_END = 0.87; // între VID_END și aici roata trece prin fața textului (~un ecran de scroll)
 const NAV_AT = 0.9; // după text: navbar-ul primește logo-ul, wipe-ul și butoanele (reversibil)
-const OUT_START = 0.94; // apoi totul se estompează curat spre secțiunea următoare
+const OUT_START = 0.93; // apoi textul urcă ușor, iar cadrul pleacă odată cu pagina
 const TAG = "Partenerul de încredere pentru anvelope grele.";
 const BG = "#141618";
 const PAN_EASE = "power3.inOut"; // = curba preloader-ului (.65,0,.25,1)
@@ -165,8 +165,20 @@ export default function HeroIntro() {
       el.style.maskImage = m;
       el.style.webkitMaskImage = m;
     };
+    // trecerea roții urmărește scroll-ul amortizat: la un swipe rapid roata tot rulează vizibil,
+    // nu „sare” instant în poziția finală
+    let curT = 0, lastT = performance.now();
     const passScene = () => {
-      const t = clamp((p - VID_END - 0.01) / (PASS_END - VID_END - 0.01));
+      const now = performance.now();
+      const dt = Math.min(0.1, (now - lastT) / 1000);
+      lastT = now;
+      const tgt = clamp((p - VID_END - 0.01) / (PASS_END - VID_END - 0.01));
+      // amortizare doar în zona trecerii; în afara ei (salt înapoi în video / după text)
+      // starea e imediat cea corectă, ca roata să nu ruleze peste video
+      const inZone = p > VID_END && p < PASS_END + 0.01;
+      curT = inZone ? curT + (tgt - curT) * (1 - Math.exp(-dt * 5)) : tgt;
+      if (Math.abs(tgt - curT) < 0.002) curT = tgt;
+      const t = curT;
       const passing = t > 0 && t < 1;
       // stratul roții pornește puțin înainte de trecere, ca scena 3D să fie deja pregătită
       const near = p > VID_END - 0.03 && p < PASS_END + 0.005;
@@ -204,7 +216,7 @@ export default function HeroIntro() {
       raf = requestAnimationFrame(render);
       if (!inView) return;
       // cât trece roata, masca urmează poziția ei din scena 3D (actualizată la fiecare cadru)
-      const passing = p !== lastP || state.pass > 0 ? passScene() : false;
+      const passing = passScene(); // rulează la fiecare cadru (amortizarea are nevoie de timp)
       if (p === lastP && !dirty) return;
       lastP = p;
 
@@ -262,10 +274,13 @@ export default function HeroIntro() {
       /* --- final --- */
       const navDone = p >= NAV_AT;
       if (root.dataset.intro !== (navDone ? "done" : "run")) root.dataset.intro = navDone ? "done" : "run";
+      // final: fără estompare în negru (rămânea o zonă goală mare). Textul urcă ușor și se
+      // atenuează puțin, apoi tot cadrul pleacă în sus odată cu pagina și vine secțiunea următoare.
       const fade = smooth(OUT_START, 1, p);
-      if (tagWrap.current) tagWrap.current.style.opacity = String(1 - fade);
-      cv.style.opacity = String(1 - fade);
-      cv.style.transform = `scale(${lerp(1, 1.04, fade)})`;
+      if (tagWrap.current) {
+        tagWrap.current.style.opacity = String(1 - 0.35 * fade);
+        tagWrap.current.style.transform = `translate3d(0,${(-fade * 36).toFixed(1)}px,0)`;
+      }
     };
 
     resize();
@@ -358,7 +373,7 @@ export default function HeroIntro() {
     );
 
   return (
-    <section ref={section} id="acasa" aria-label="Intro Marcelo Tyres" className="relative h-[340svh] bg-[#141618] md:h-[430svh]">
+    <section ref={section} id="acasa" aria-label="Intro Marcelo Tyres" className="relative h-[400svh] bg-[#141618] md:h-[500svh]">
       <div className="sticky top-0 h-svh overflow-hidden">
         <div ref={pan} className="absolute inset-0 will-change-transform">
           <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden="true" />
