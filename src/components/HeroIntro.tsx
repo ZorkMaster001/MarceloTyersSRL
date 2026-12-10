@@ -71,7 +71,7 @@ export default function HeroIntro() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [front, setFront] = useState(true); // stratul roții peste preloader
   const [wheelOn, setWheelOn] = useState(true);
-  const [state] = useState<WheelState>(() => ({ intro: 0, roll: 0, fx: 1, dragYaw: 0, px: 0, py: 0, pass: 0, sx: 0 }));
+  const [state] = useState<WheelState>(() => ({ intro: 0, roll: 0, fx: 1, dragYaw: 0, px: 0, py: 0, pass: 0, sx: 0, sxPass: -1 }));
   const sceneReady = useRef(false);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -170,17 +170,28 @@ export default function HeroIntro() {
     const passScene = () => {
       const t = clamp((p - VID_END - 0.01) / (PASS_END - VID_END - 0.01));
       const passing = t > 0 && t < 1;
+      // stratul roții pornește puțin înainte de trecere, ca scena 3D să fie deja pregătită
+      const near = p > VID_END - 0.03 && p < PASS_END + 0.005;
       if (dim.current) dim.current.style.opacity = String(smooth(VID_END - 0.02, VID_END + 0.01, p));
       state.pass = passing ? t * t * (3 - 2 * t) : 0;
       if (t <= 0) mask(-200);
       else if (t >= 1) mask(null);
       else {
         const el = tagText.current;
-        // marginea dezvăluirii urmează roata (pe 2D, fără roată, aceeași mișcare)
-        const sx = mode === "3d" ? state.sx : state.pass * 1.2 - 0.1;
-        if (el) mask(sx * innerWidth - el.getBoundingClientRect().left + 40);
+        let sx: number | null = state.pass * 1.2 - 0.1; // roata 2D: aceeași mișcare, calculată aici
+        // 3D: folosim poziția roții doar dacă scena a calculat-o pentru trecerea de acum;
+        // altfel (primul cadru, salt mare de scroll) textul așteaptă roata, nu apare înaintea ei
+        if (mode === "3d") sx = Math.abs(state.sxPass - state.pass) < 0.04 ? state.sx : null;
+        if (el && sx !== null) mask(sx * innerWidth - el.getBoundingClientRect().left + 40);
       }
-      showWheel(p < HERO_OUT + 0.02 || (mode === "3d" && passing));
+      // roata 2D trece și ea prin fața textului (centrul pe mijlocul ecranului)
+      if (mode === "2d" && passing && w2exit.current && w2roll.current && w2pos.current) {
+        const size = w2pos.current.offsetWidth;
+        const d = (state.pass * 1.2 - 0.1) * innerWidth - innerWidth / 2;
+        w2exit.current.style.transform = `translate3d(${d}px,${innerHeight * 0.17}px,0)`;
+        w2roll.current.style.transform = `rotate(${(d / (size / 2)) * (180 / Math.PI)}deg)`;
+      }
+      showWheel(p < HERO_OUT + 0.02 || near);
       return passing;
     };
     let inView = true;
@@ -208,7 +219,7 @@ export default function HeroIntro() {
         heroLogo.current.style.opacity = String(1 - smooth(0.55, 1, out));
       }
       if (heroShade.current) heroShade.current.style.opacity = String(1 - smooth(0.5, 1, out));
-      if (w2exit.current && w2roll.current && w2pos.current) {
+      if (!passing && w2exit.current && w2roll.current && w2pos.current) {
         const e = out * out;
         const size = w2pos.current.offsetWidth;
         const d = e * (innerWidth / 2 + size);

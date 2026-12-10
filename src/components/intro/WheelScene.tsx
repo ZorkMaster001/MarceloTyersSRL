@@ -30,6 +30,7 @@ export type WheelState = {
   pass: number;
   /** ieșire: poziția roții pe ecran (0 = stânga, 1 = dreapta), citită de HeroIntro */
   sx: number;
+  sxPass: number; // valoarea lui `pass` pentru care a fost calculat `sx` (ca textul să nu folosească o poziție veche)
 };
 
 const R = 1.07; // raza de rulare (vârful crampoanelor)
@@ -326,6 +327,7 @@ function Rig({ state }: { state: WheelState }) {
       y = -vh * 0.02;
     }
     state.sx = x / vw + 0.5;
+    state.sxPass = passing ? state.pass : -1;
 
     // distanța față de sol = mers pe loc (încărcare) + pan-ul camerei + deplasarea pe ecran
     const pan = ie * vw * 1.1;
