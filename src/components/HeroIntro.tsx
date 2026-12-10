@@ -1,0 +1,404 @@
+"use client";
+/* `state` e un obiect mutabil citit de bucla 3D în fiecare cadru — mutația e intenționată. */
+/* eslint-disable react-hooks/immutability */
+
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { WheelState } from "./intro/WheelScene";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const WheelScene = dynamic(() => import("./intro/WheelScene"), { ssr: false });
+
+/* ---------------------------------------------------------------
+   Intro în 4 timpi:
+   0) încărcare: roata rulează pe loc sub logo (stratul ei stă peste preloader)
+   1) gata: preloader-ul pleacă spre stânga, hero-ul vine din dreapta —
+      ca și cum camera merge spre dreapta; roata se așază în hero
+   2) hero = doar logo-ul Marcelo Tyres + roata. La scroll, roata
+      și logo-ul ies prin dreapta
+   3) apoi scroll-ul derulează videoul cadru cu cadru; la final logo-ul
+      din video zboară în navbar
+   Mobil / fără WebGL: roată 2D, aceeași coregrafie. Reduced motion: fără intro.
+---------------------------------------------------------------- */
+
+const FRAMES = 150;
+const HERO_OUT = 0.17; // până aici iese roata + logo-ul
+const VID_START = 0.14;
+const VID_END = 0.72; // videoul rulează până aici
+const NAV_AT = 0.9; // după text: navbar-ul primește logo-ul, wipe-ul și butoanele (reversibil)
+const OUT_START = 0.94; // apoi totul se estompează curat spre secțiunea următoare
+const TAG = "Partenerul de încredere pentru anvelope grele.";
+const BG = "#141618";
+const PAN_EASE = "power3.inOut"; // = curba preloader-ului (.65,0,.25,1)
+const PAN_S = 1.3;
+
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (a: number, b: number, v: number) => {
+  const t = clamp((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
+type Mode = "3d" | "2d" | "off";
+function pickMode(): Mode {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return "off";
+  try {
+    if (!document.createElement("canvas").getContext("webgl2")) return "2d";
+  } catch {
+    return "2d";
+  }
+  return "3d";
+}
+
+export default function HeroIntro() {
+  const section = useRef<HTMLElement>(null);
+  const pan = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const heroLogo = useRef<HTMLDivElement>(null);
+  const heroShade = useRef<HTMLDivElement>(null);
+  const layer = useRef<HTMLDivElement>(null);
+  const dim = useRef<HTMLDivElement>(null);
+  const tagWrap = useRef<HTMLDivElement>(null);
+  const tagText = useRef<HTMLParagraphElement>(null);
+  const w2exit = useRef<HTMLDivElement>(null);
+  const w2pos = useRef<HTMLDivElement>(null);
+  const w2roll = useRef<HTMLDivElement>(null);
+  const w2img = useRef<HTMLImageElement>(null);
+  const [mode, setMode] = useState<Mode | null>(null);
+  const [front, setFront] = useState(true); // stratul roții peste preloader
+  const [wheelOn, setWheelOn] = useState(true);
+  const [state] = useState<WheelState>(() => ({ intro: 0, roll: 0, fx: 1, dragYaw: 0, px: 0, py: 0, pass: 0, sx: 0 }));
+  const sceneReady = useRef(false);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => setMode(pickMode()), []);
+
+  /* ---------- încărcare cadre + derulare ---------- */
+  useEffect(() => {
+    if (!mode) return;
+    const root = document.documentElement;
+    if (mode === "off") {
+      root.dataset.intro = "done";
+      window.__mtFrames = 999;
+      dispatchEvent(new CustomEvent("mt:frames", { detail: 999 }));
+      return;
+    }
+    root.dataset.intro = "run";
+    if (mode === "2d") sceneReady.current = true;
+
+    const sec = section.current!;
+    const cv = canvas.current!;
+    const ctx = cv.getContext("2d", { alpha: false })!;
+    const set = innerWidth < 820 ? "sm" : "lg";
+    const imgs: (HTMLImageElement | null)[] = new Array(FRAMES).fill(null);
+    let cw = 0, ch = 0, dpr = 1, lastIdx = -1, raf = 0, dirty = true, loaded = 0, p = 0;
+
+    // preloader-ul așteaptă primele cadre și scena 3D
+    const report = () => {
+      const n = sceneReady.current ? loaded : Math.min(loaded, 30);
+      window.__mtFrames = n;
+      dispatchEvent(new CustomEvent("mt:frames", { detail: n }));
+    };
+    // roata trebuie să apuce să ruleze vizibil în ecranul de încărcare (~1 s) înainte de pan
+    let sceneT = 0;
+    const onScene = () => { sceneT = window.setTimeout(() => { sceneReady.current = true; report(); }, 1100); };
+    addEventListener("mt:scene", onScene);
+
+    const resize = () => {
+      dpr = Math.min(devicePixelRatio || 1, 1.5);
+      cw = cv.clientWidth;
+      ch = cv.clientHeight;
+      cv.width = Math.round(cw * dpr);
+      cv.height = Math.round(ch * dpr);
+      lastIdx = -1;
+      dirty = true;
+    };
+    const nearest = (i: number) => {
+      for (let d = 0; d < FRAMES; d++) {
+        if (imgs[i - d]) return imgs[i - d];
+        if (imgs[i + d]) return imgs[i + d];
+      }
+      return null;
+    };
+
+    const order = [0, FRAMES - 1, ...Array.from({ length: FRAMES - 2 }, (_, i) => i + 1)];
+    let cancelled = false;
+    (async () => {
+      for (let k = 0; k < order.length && !cancelled; k += 6) {
+        await Promise.all(
+          order.slice(k, k + 6).map(
+            (i) =>
+              new Promise<void>((res) => {
+                const im = new Image();
+                im.decoding = "async";
+                im.src = `/intro/${set}/${String(i + 1).padStart(3, "0")}.webp`;
+                im.onload = () => { imgs[i] = im; dirty = true; loaded++; report(); res(); };
+                im.onerror = () => { loaded++; report(); res(); };
+              }),
+          ),
+        );
+      }
+    })();
+
+    const st = ScrollTrigger.create({
+      trigger: sec,
+      start: "top top",
+      end: "bottom bottom",
+      onUpdate: (s) => { p = s.progress; },
+      onRefresh: (s) => { p = s.progress; },
+    });
+
+    /* --- după video: ecran negru, roata trece prin fața lui și dezvăluie textul ---
+       (cronometrat, nu legat de scroll; la scroll înapoi se ascunde) */
+    let wheelVisible = true;
+    let past = false;
+    let passTw: gsap.core.Tween | null = null;
+    const showWheel = (v: boolean) => { if (v !== wheelVisible) { wheelVisible = v; setWheelOn(v); } };
+    const mask = (px: number | null) => {
+      const el = tagText.current;
+      if (!el) return;
+      const m = px === null ? "none" : `linear-gradient(90deg,#000 ${px - 90}px,transparent ${px}px)`;
+      el.style.maskImage = m;
+      el.style.webkitMaskImage = m;
+    };
+    const onEnd = (now: boolean) => {
+      if (now === past) return;
+      past = now;
+      passTw?.kill();
+      gsap.to(dim.current, { opacity: now ? 1 : 0, duration: 0.6, ease: "power2.out", overwrite: true });
+      if (!now) { state.pass = 0; mask(-200); showWheel(p < HERO_OUT + 0.02); return; }
+      mask(-200);
+      state.pass = 0.0001;
+      if (mode === "3d") showWheel(true);
+      passTw = gsap.to(state, {
+        pass: 1,
+        duration: 2.1,
+        delay: 0.25,
+        ease: "power1.inOut",
+        onUpdate: () => {
+          const el = tagText.current;
+          if (!el) return;
+          // marginea dezvăluirii urmează roata (pe 2D, fără roată, aceeași mișcare)
+          const sx = mode === "3d" ? state.sx : state.pass * 1.2 - 0.1;
+          mask(sx * innerWidth - el.getBoundingClientRect().left + 40);
+        },
+        onComplete: () => { state.pass = 0; mask(null); showWheel(false); },
+      });
+    };
+    let inView = true;
+    let lastS = -1, lastP = -1;
+    const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; });
+    io.observe(sec);
+    const render = () => {
+      raf = requestAnimationFrame(render);
+      if (!inView || (p === lastP && !dirty)) return;
+      lastP = p;
+
+      /* --- roata + logo-ul hero ies prin dreapta --- */
+      const out = clamp(p / HERO_OUT);
+      state.roll = out;
+      if (heroLogo.current) {
+        const e = out * out;
+        heroLogo.current.style.transform = `translate3d(${e * innerWidth * 0.75}px,0,0) rotate(${e * 4}deg)`;
+        heroLogo.current.style.opacity = String(1 - smooth(0.55, 1, out));
+      }
+      if (heroShade.current) heroShade.current.style.opacity = String(1 - smooth(0.5, 1, out));
+      if (w2exit.current && w2roll.current && w2pos.current) {
+        const e = out * out;
+        const size = w2pos.current.offsetWidth;
+        const d = e * (innerWidth / 2 + size);
+        w2exit.current.style.transform = `translate3d(${d}px,0,0)`;
+        w2roll.current.style.transform = `rotate(${(d / (size / 2)) * (180 / Math.PI)}deg)`;
+      }
+      if (!(state.pass > 0)) showWheel(p < HERO_OUT + 0.02);
+      if (!(state.pass > 0)) state.fx = 1 - smooth(0.75, 1, out);
+      else state.fx = 1;
+
+      /* --- videoul, cadru cu cadru --- */
+      const fp = clamp((p - VID_START) / (VID_END - VID_START));
+      const idx = Math.round(fp * (FRAMES - 1));
+      const img = imgs[idx] ?? nearest(idx);
+      if (!img) return;
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      // desktop: mereu „cover” (fără micșorare la final); telefon (portret):
+      // spre final imaginea se retrage puțin ca logo-ul din video să încapă
+      const cover = Math.max(cw / iw, ch / ih);
+      const contain = Math.min(cw / iw, ch / ih) * 1.08;
+      const s = cw < ch ? lerp(cover, Math.min(cover, contain), smooth(0.6, 0.9, fp)) : cover;
+      const dw = iw * s, dh = ih * s;
+      const dx = (cw - dw) / 2, dy = (ch - dh) / 2;
+
+      if (dirty || idx !== lastIdx || Math.abs(s - lastS) > 1e-4) {
+        lastS = s;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(img, dx, dy, dw, dh);
+        if (dy > 1) {
+          const fade = Math.min(140, dh * 0.25);
+          let g = ctx.createLinearGradient(0, dy, 0, dy + fade);
+          g.addColorStop(0, BG); g.addColorStop(1, "rgba(20,22,24,0)");
+          ctx.fillStyle = g; ctx.fillRect(0, dy - 1, cw, fade);
+          g = ctx.createLinearGradient(0, dy + dh, 0, dy + dh - fade);
+          g.addColorStop(0, BG); g.addColorStop(1, "rgba(20,22,24,0)");
+          ctx.fillStyle = g; ctx.fillRect(0, dy + dh - fade, cw, fade + 1);
+        }
+        lastIdx = idx;
+        dirty = false;
+      }
+
+      /* --- final --- */
+      onEnd(p >= VID_END);
+      const navDone = p >= NAV_AT;
+      if (root.dataset.intro !== (navDone ? "done" : "run")) root.dataset.intro = navDone ? "done" : "run";
+      const fade = smooth(OUT_START, 1, p);
+      if (tagWrap.current) tagWrap.current.style.opacity = String(1 - fade);
+      cv.style.opacity = String(1 - fade);
+      cv.style.transform = `scale(${lerp(1, 1.04, fade)})`;
+    };
+
+    resize();
+    report();
+    raf = requestAnimationFrame(render);
+    addEventListener("resize", resize);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      passTw?.kill();
+      st.kill();
+      io.disconnect();
+      removeEventListener("resize", resize);
+      removeEventListener("mt:scene", onScene);
+      clearTimeout(sceneT);
+      root.dataset.intro = "done";
+    };
+  }, [mode, state]);
+
+  /* ---------- trecerea din preloader în hero ---------- */
+  useEffect(() => {
+    if (!mode || mode === "off") return;
+    const panEl = pan.current!;
+    gsap.set(panEl, { x: innerWidth });
+
+    // roata 2D: rulează pe loc sub logo-ul din preloader
+    let spin: gsap.core.Tween | null = null;
+    if (mode === "2d") {
+      const size = w2pos.current!.offsetWidth;
+      gsap.set(w2pos.current, { x: innerWidth / 2 - size / 2, y: innerHeight * 0.6 - size / 2, scale: 0.55 });
+      spin = gsap.to(w2img.current, { rotation: "+=360", duration: 0.9, ease: "none", repeat: -1 });
+    }
+
+    const go = () => {
+      const tl = gsap.timeline({ onComplete: () => setFront(false) });
+      tl.to(panEl, { x: 0, duration: PAN_S, ease: PAN_EASE }, 0);
+      tl.to(state, { intro: 1, duration: PAN_S + 0.35, ease: "none" }, 0);
+      tl.from("[data-hero-in]", { autoAlpha: 0, y: 18, duration: 0.9, stagger: 0.08, ease: "expo.out" }, PAN_S * 0.7);
+      if (mode === "2d") {
+        spin?.kill();
+        const size = w2pos.current!.offsetWidth;
+        const heroY = innerHeight * 0.33 - size / 2;
+        tl.to(w2pos.current, { y: heroY, scale: 1, duration: PAN_S + 0.2, ease: "power3.out" }, 0);
+        // rotația urmează distanța parcursă de „cameră”
+        const turns = (innerWidth * 1.1) / (size / 2) * (180 / Math.PI);
+        tl.to(w2img.current, { rotation: `+=${turns}`, duration: PAN_S + 0.2, ease: "power3.out" }, 0);
+      }
+    };
+    if (window.__mtLoaded) {
+      gsap.set(panEl, { x: 0 });
+      state.intro = 1;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setFront(false);
+    } else addEventListener("mt:loaded", go, { once: true });
+    return () => { removeEventListener("mt:loaded", go); spin?.kill(); };
+  }, [mode, state]);
+
+  /* ---------- interacțiune (desktop): drag pentru rotire, înclinare ---------- */
+  useEffect(() => {
+    if (mode !== "3d") return;
+    const el = section.current!;
+    let down = false, lastX = 0;
+    const move = (e: PointerEvent) => {
+      state.px = (e.clientX / innerWidth) * 2 - 1;
+      state.py = (e.clientY / innerHeight) * 2 - 1;
+      if (down) { state.dragYaw += (e.clientX - lastX) * 0.008; lastX = e.clientX; }
+    };
+    const grab = (e: PointerEvent) => {
+      if ((e.target as HTMLElement).closest("[data-wheel-hit]")) { down = true; lastX = e.clientX; }
+    };
+    const up = () => { down = false; gsap.to(state, { dragYaw: 0, duration: 1.6, ease: "power3.out" }); };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerdown", grab);
+    addEventListener("pointerup", up);
+    return () => {
+      el.removeEventListener("pointermove", move);
+      el.removeEventListener("pointerdown", grab);
+      removeEventListener("pointerup", up);
+    };
+  }, [mode, state]);
+
+  if (mode === "off") return null;
+
+  return (
+    <section ref={section} id="acasa" aria-label="Intro Marcelo Tyres" className="relative h-[340svh] bg-[#141618] md:h-[430svh]">
+      <div className="sticky top-0 h-svh overflow-hidden">
+        <div ref={pan} className="absolute inset-0 will-change-transform">
+          <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+          <div ref={dim} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink opacity-0" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(0,0,0,.5)_100%)]" />
+
+          {/* hero: doar logo-ul și roata */}
+          <div ref={heroShade} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_30%_60%,rgba(10,11,12,.62)_0%,rgba(10,11,12,.9)_70%)]" />
+          <div className="pointer-events-none absolute inset-x-6 top-[56%] lg:inset-x-auto lg:top-1/2 lg:right-[6%] lg:w-[min(600px,42vw)] lg:-translate-y-1/2">
+          <div ref={heroLogo} className="will-change-transform">
+            <h1 className="sr-only">Marcelo Tyres SRL: anvelope OTR, agricole și reșapare camion</h1>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img data-hero-in src="/img/logo-lg.webp" alt="" className="mx-auto h-auto w-[min(520px,86vw)] drop-shadow-[0_24px_50px_rgba(0,0,0,.85)] lg:w-full" />
+            <p data-hero-in className="label mt-6 text-center text-white/70">Anvelope OTR · Agricole · Reșapare camion</p>
+          </div>
+          </div>
+
+          {/* după video: doar textul, alb, pe negru; îl dezvăluie roata care trece peste el */}
+          <div ref={tagWrap} className="pointer-events-none absolute inset-0 grid place-content-center px-6 text-center">
+            <p
+              ref={tagText}
+              className="heading mx-auto max-w-[16ch] text-[clamp(36px,5.4vw,80px)] text-white"
+              style={{ maskImage: "linear-gradient(90deg,#000 -290px,transparent -200px)", WebkitMaskImage: "linear-gradient(90deg,#000 -290px,transparent -200px)" }}
+            >
+              {TAG}
+            </p>
+          </div>
+        </div>
+
+        {mode === "3d" && (
+          <div data-wheel-hit aria-hidden="true" className="absolute top-[24%] left-[8%] hidden h-[60%] w-[34%] cursor-grab lg:block active:cursor-grabbing" />
+        )}
+      </div>
+
+      {/* stratul roții: peste preloader cât se încarcă, apoi sub navbar */}
+      <div
+        ref={layer}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0"
+        style={{ zIndex: front ? 401 : 90, visibility: wheelOn ? "visible" : "hidden" }}
+      >
+        {mode === "3d" && (
+          <WheelScene state={state} active={wheelOn} onReady={() => dispatchEvent(new Event("mt:scene"))} />
+        )}
+        {mode === "2d" && (
+          <div ref={w2exit} className="absolute inset-0">
+            <div ref={w2pos} className="absolute top-0 left-0 w-[min(46vw,210px)] will-change-transform">
+              <div ref={w2roll}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img ref={w2img} src="/img/brand/wheel-2d.webp" alt="" width={336} height={336} className="h-auto w-full drop-shadow-[0_26px_30px_rgba(0,0,0,.7)]" />
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+    </section>
+  );
+}
