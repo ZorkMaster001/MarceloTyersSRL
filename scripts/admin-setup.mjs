@@ -5,11 +5,11 @@ const setting =
   "ADMIN_SETUP_HASH=" + createHash("sha256").update(code).digest("hex");
 if (process.argv.includes("--local")) {
   const file = ".env.local";
-  if (existsSync(file) && /^(ADMIN_|TURSO_)/m.test(readFileSync(file, "utf8")))
+  if (existsSync(file) && /^(ADMIN_|FIRESTORE_)/m.test(readFileSync(file, "utf8")))
     throw Error("Există deja o configurare. Verifică .env.local.");
   appendFileSync(
     file,
-    "\nADMIN_ORIGIN=http://localhost:3000\nTURSO_DATABASE_URL=file:admin-local.db\n" +
+    "\nADMIN_ORIGIN=http://localhost:3000\nFIRESTORE_EMULATOR_HOST=127.0.0.1:8187\n" +
       setting +
       "\n",
   );

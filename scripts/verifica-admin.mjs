@@ -1,19 +1,19 @@
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID, createHash, createHmac } from "node:crypto";
-import { unlinkSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 const origin = "http://localhost:38941";
-const db = ".next/admin-test-" + randomUUID() + ".db";
+if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8187")
+  throw Error("Rulează npm run test:admin");
 const code = randomBytes(32).toString("hex"),
   secret = randomBytes(32).toString("hex");
 const env = {
   ...process.env,
   ADMIN_ORIGIN: origin,
   ADMIN_SETUP_HASH: createHash("sha256").update(code).digest("hex"),
-  TURSO_DATABASE_URL: "file:" + db,
-  TURSO_AUTH_TOKEN: "",
+  GCLOUD_PROJECT: "demo-mt-" + randomUUID().slice(0, 8),
+  FIREBASE_SERVICE_ACCOUNT: "",
   WA_PHONE_ID: "123",
   WA_WABA_ID: "999",
   WA_APP_SECRET: secret,
@@ -195,6 +195,4 @@ try {
     server.kill();
     await exit;
   }
-  for (const suffix of ["", "-shm", "-wal", "-journal"])
-    if (existsSync(db + suffix)) unlinkSync(db + suffix);
 }

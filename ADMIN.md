@@ -4,16 +4,13 @@ Panoul este la `/admin`. Pagina de intrare este publică și exclusă din sitema
 
 ## 1. Probă locală
 
-În folderul proiectului, cu serverul oprit, rulează o singură dată `node scripts/admin-setup.mjs --local`. Scriptul adaugă setările în `.env.local` și afișează codul privat. Rulează `npm run dev` și deschide `http://localhost:3000/admin`. Dacă portul diferă, ajustează și `ADMIN_ORIGIN` și repornește serverul. Folosește „Prima activare”, introdu codul și confirmă prin Windows Hello, telefon sau cheia fizică. Apoi folosește „Intră cu passkey”. Baza locală `admin-local.db` și secretele nu se comit. Cheia localhost este separată de cea de producție.
+Rulează `npm run admin:local` cu Java 21+ și Node 24. La prima rulare pe un proiect fără .env.local, comanda pregătește configurarea și afișează un cod privat. Deschide http://localhost:3000/admin, alege „Prima activare” și confirmă cu Windows Hello. Dacă .env.local exista deja fără setări de administrare, rulează întâi `node scripts/admin-setup.mjs --local`. Oprește cu Ctrl+C pentru export local. Testele folosesc o bază demo separată. Rulează `npm run build` urmat de `npm run test:admin` cu Edge.
 
-Pentru test automat cu date fictive, rulează `npm run build` și `node scripts/verifica-admin.mjs` pe un calculator cu Edge. Scriptul folosește un autentificator virtual, o bază temporară separată și un webhook simulat. Nu trimite mesaje. `node scripts/verifica-seo.mjs` verifică separat paginile publice în ambele configurații.
+## 2. Activarea pe domeniul final
 
-## 2. Activarea proprietarului pe domeniul final
-
-1. Finalizează configurarea HTTPS conform [ghidului de lansare](LANSARE-SEO.md). Folosește domeniul stabil pentru passkey. Schimbarea domeniului poate necesita o cheie nouă.
-2. Creează o bază [Turso](https://docs.turso.tech/sdk/ts/quickstart) dedicată firmei, de preferat în UE. Configurează accesul echipei, copiile de siguranță și limitele de consum. Tabelele se creează la prima utilizare. În Vercel → Settings → Environment Variables, exclusiv Production, adaugă `TURSO_DATABASE_URL` (libsql://…), `TURSO_AUTH_TOKEN` cu drepturi de scriere și `ADMIN_ORIGIN` exact ca adresa publică HTTPS, fără slash final. Nu folosi prefixul NEXT_PUBLIC pentru aceste variabile.
-3. Pe dispozitivul proprietarului rulează `node scripts/admin-setup.mjs`. Pune doar valoarea `ADMIN_SETUP_HASH` în Production și păstrează codul privat pentru activare. După publicarea autorizată și redeploy, activează cheia la `/admin`. Verifică deconectarea și reconectarea. Elimină `ADMIN_SETUP_HASH` și fă din nou redeploy. Protejează și versiunile Vercel vechi. Nu folosi baza de producție în Preview.
-4. Folosește un manager de passkeys cu recuperare, protejează conturile Vercel, Meta, Turso și Git cu MFA. Sesiunea expiră după o oră. Folosește „Ieșire” pe dispozitive comune. Pentru revocare de urgență administratorul bazei poate executa `DELETE FROM tokens;`. Dacă cheia este compromisă, oprește accesul, revocă sesiunile, înlocuiește hash-ul de activare, elimină exclusiv înregistrarea proprietarului din tabelul owner și înregistrează o cheie nouă. Păstrează copiile de siguranță private.
+1. [Firestore Marcelo Tyres SRL](https://console.firebase.google.com/project/marcelo-tyres-srl/firestore) este deja creat în Frankfurt pe Spark. Păstrează regulile private. Aplicația creează documentele automat. Nu este necesară înregistrarea unei aplicații web Firebase.
+2. În Vercel, exclusiv Production, setează ADMIN_ORIGIN la domeniul HTTPS fără slash final și FIREBASE_SERVICE_ACCOUNT cu JSON-ul compact al unui cont dedicat proiectului cu rol Cloud Datastore User. Folosește o variabilă sensibilă, exclusiv server. Nu copia cheia în chat, în repo sau în NEXT_PUBLIC. Nu configura FIRESTORE_EMULATOR_HOST în Vercel.
+3. Rulează `node scripts/admin-setup.mjs`, setează doar ADMIN_SETUP_HASH în Production, păstrează codul privat. După publicarea autorizată activează cheia la /admin pe domeniul final, verifică reconectarea, apoi elimină hash-ul și reconstruiește. Cheia localhost este separată. Pentru revocarea sesiunilor elimină documentele din tokens prin consola autorizată. Păstrează MFA pe conturile de administrare și urmărește cota de citiri în Firebase.
 
 ## 3. Conectarea WhatsApp Business
 
