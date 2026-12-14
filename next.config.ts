@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { canonicalOrigin } from "./src/lib/domain";
+
 /* Cache pentru fișierele din public/: înainte veneau cu max-age=0, deci browserul le
    reverifica la fiecare vizită. Fișierele nu au hash în nume, așa că nu le marcăm
    „immutable”: sunt proaspete o perioadă, apoi se servesc din cache și se verifică în fundal. */
@@ -14,6 +16,18 @@ const nextConfig: NextConfig = {
   images: {
     // imaginile optimizate de next/image rămân în cache 30 de zile
     minimumCacheTTL: 2592000,
+  },
+  trailingSlash: false,
+  async redirects() {
+    if (!canonicalOrigin) return [];
+    const { hostname } = new URL(canonicalOrigin);
+    const alias = hostname.startsWith("www.") ? hostname.slice(4) : "www." + hostname;
+    return [alias.replaceAll(".", "\\."), ".+\\.vercel\\.app"].map((host) => ({
+      source: "/:path*",
+      has: [{ type: "host" as const, value: host }],
+      destination: canonicalOrigin + "/:path*",
+      permanent: true,
+    }));
   },
   async headers() {
     return [

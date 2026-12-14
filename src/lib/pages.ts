@@ -5,6 +5,7 @@ export type QA = readonly [string, string];
 export type Block = { h: string; p?: string[]; list?: string[] };
 export type PageData = {
   slug: string;
+  lastModified: string;
   crumb: string;
   title: string; // <title> (se adaugă automat „| Marcelo Tyres SRL”)
   description: string;
@@ -47,6 +48,7 @@ export const HOME_QA: QA[] = [
 export const PAGES = {
   "anvelope-otr-agricole": {
     slug: "anvelope-otr-agricole",
+    lastModified: "2026-12-14",
     crumb: "Anvelope OTR și agricole",
     title: "Anvelope OTR și agricole, noi și second hand",
     description:
@@ -92,6 +94,7 @@ export const PAGES = {
 
   "anvelope-otr-second-hand": {
     slug: "anvelope-otr-second-hand",
+    lastModified: "2026-12-14",
     crumb: "Anvelope OTR second hand",
     title: "Anvelope OTR second hand verificate, pe stoc",
     description:
@@ -134,6 +137,7 @@ export const PAGES = {
 
   "resapare-anvelope-camion": {
     slug: "resapare-anvelope-camion",
+    lastModified: "2026-12-14",
     crumb: "Reșapare anvelope",
     title: "Reșapare anvelope camion în toate dimensiunile și reșapare OTR",
     description:
@@ -176,6 +180,7 @@ export const PAGES = {
 
   "reparatii-anvelope": {
     slug: "reparatii-anvelope",
+    lastModified: "2026-12-14",
     crumb: "Reparații anvelope",
     title: "Reparații anvelope OTR, agricole și camion",
     description:
@@ -218,6 +223,7 @@ export const PAGES = {
 
   "service-anvelope-otr": {
     slug: "service-anvelope-otr",
+    lastModified: "2026-12-14",
     crumb: "Service pe teren",
     title: "Service anvelope OTR pe teren: carieră, șantier, fermă",
     description:
@@ -249,6 +255,7 @@ export const PAGES = {
 
   servicii: {
     slug: "servicii",
+    lastModified: "2026-12-14",
     crumb: "Servicii",
     title: "Servicii anvelope: vânzare, reșapare, reparații, service OTR",
     description:
@@ -262,6 +269,7 @@ export const PAGES = {
 
   "despre-noi": {
     slug: "despre-noi",
+    lastModified: "2026-12-14",
     crumb: "Despre noi",
     title: "Despre Marcelo Tyres: specialiști în anvelope grele",
     description:
@@ -283,6 +291,7 @@ export const PAGES = {
 
   contact: {
     slug: "contact",
+    lastModified: "2026-12-14",
     crumb: "Contact",
     title: "Contact: Techirghiol (Constanța) și Abrud (Alba)",
     description:

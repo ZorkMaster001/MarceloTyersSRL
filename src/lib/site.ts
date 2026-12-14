@@ -1,3 +1,5 @@
+import { canonicalOrigin } from "./domain";
+
 export const PHONE = "+40728290270";
 export const PHONE_DISPLAY = "+40 728 290 270";
 export const PHONE_SHORT = "0728 290 270";
@@ -23,13 +25,10 @@ export const LOCATIONS = [
   },
 ] as const;
 
-// domeniul public: NEXT_PUBLIC_SITE_URL (când avem domeniu propriu), altfel domeniul Vercel
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")
-).replace(/\/$/, "");
+export const SITE_URL = canonicalOrigin ??
+  (process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : "http://localhost:3000");
 export const SITE_NAME = "Marcelo Tyres SRL";
-export const abs = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`;
+export const abs = (path: string) => `${SITE_URL}${path}`;
 
 // link-uri reale (fără #), bune pentru SEO
 export const NAV = [

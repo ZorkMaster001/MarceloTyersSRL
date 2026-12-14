@@ -4,6 +4,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import JsonLd from "@/components/JsonLd";
 import Header from "@/components/Header";
 import { LOCATIONS, PHONE, SITE_NAME, SITE_URL, abs } from "@/lib/site";
+import { canonicalOrigin } from "@/lib/domain";
 import "./globals.css";
 
 const sans = Archivo({
@@ -27,7 +28,7 @@ export const metadata: Metadata = {
   publisher: SITE_NAME,
   category: "Anvelope și service auto",
   formatDetection: { telephone: true, address: true },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+  robots: { index: Boolean(canonicalOrigin), follow: Boolean(canonicalOrigin) },
   openGraph: {
     type: "website",
     locale: "ro_RO",
