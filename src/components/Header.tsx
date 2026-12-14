@@ -26,6 +26,11 @@ const MOBILE = [{ href: "/", label: "Acasă", desc: "Prima pagină" }, ...NAV.ma
    tab-ului activ alunecă lin până la pagina nouă. Pe prima pagină apare după intro. */
 export default function Header() {
   const path = usePathname();
+  return path === "/admin" ? null : <PublicHeader />;
+}
+
+function PublicHeader() {
+  const path = usePathname();
   const instant = path !== "/";
   const REVEAL = instant ? 0 : 0.75; // pe prima pagină butoanele apar după wipe-ul fundalului (1.1 s)
   const [solid, setSolid] = useState(instant);

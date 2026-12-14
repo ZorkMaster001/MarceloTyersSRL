@@ -119,6 +119,11 @@ export default function Footer() {
         </div>
       </div>
 
+      <details className="wrap py-5 text-sm text-mute">
+        <summary className="cursor-pointer text-white">Cum folosim datele de contact și statisticile</summary>
+        <p className="mt-3 max-w-3xl">Marcelo Tyres SRL numără afișările paginilor și apăsările pe butoanele de telefon și WhatsApp, fără identificatori de vizitator în statistici. Formularul pregătește mesajul în WhatsApp. Când îl trimiți, echipa poate vedea numele de profil, numărul, mesajul și informațiile despre comandă pentru a răspunde și a organiza livrarea. Pentru întrebări sau solicitări privind datele tale, sună la {PHONE_SHORT}.</p>
+      </details>
+
       {/* wordmark mare, decupat jos */}
       <div aria-hidden="true" className="pointer-events-none hidden overflow-hidden sm:block">
         <p className="heading -mb-[0.22em] text-center text-[clamp(56px,13.5vw,210px)] leading-none whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgba(255,255,255,.09)]">

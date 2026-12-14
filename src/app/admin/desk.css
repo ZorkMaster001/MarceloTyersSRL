@@ -1,0 +1,517 @@
+.mtDesk,
+.mtLogin {
+  --yellow: #ffc329;
+  --border: #dedfd9;
+  --gray: #646964;
+  min-height: 100svh;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.mtLogin {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    linear-gradient(100deg, #101416 12%, #10141680),
+    url(/img/brand/hero.webp) center/cover;
+}
+.mtLogin section {
+  width: min(100%, 420px);
+  padding: clamp(24px, 4vw, 48px);
+  background: #161b1efa;
+  border: 1px solid #ffffff24;
+  border-radius: 20px;
+  box-shadow: 0 40px 80px #0006;
+}
+.mtBrand img {
+  width: 146px;
+  height: auto;
+}
+.mtLogin .mtBrand {
+  margin-bottom: 48px;
+}
+.mtLogin small,
+.mtDesk small {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+.mtLogin small {
+  color: var(--yellow);
+}
+.mtLogin p {
+  color: #c1c6c7;
+  margin: 12px 0 30px;
+}
+.mtDesk h1,
+.mtLogin h1 {
+  font-size: clamp(28px, 3vw, 40px);
+  font-weight: 780;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  margin-top: 10px;
+}
+.mtLogin button,
+.mtDesk button,
+.mtDesk a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-weight: 650;
+  transition: background 0.16s;
+}
+.mtLogin button,
+.mtDesk button {
+  padding: 12px 15px;
+  border-radius: 9px;
+}
+.mtLogin button {
+  width: 100%;
+  justify-content: center;
+}
+.mtLogin .mtLink {
+  margin-top: 8px;
+  color: #c7caca;
+  font-size: 13px;
+}
+.mtLogin .gold,
+.mtDesk .gold {
+  background: var(--yellow);
+  color: #171a1b;
+}
+.mtLogin .gold:hover,
+.mtDesk .gold:hover {
+  background: #ffcf54;
+}
+.mtDesk button:disabled,
+.mtLogin button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.mtDesk [role="alert"],
+.mtLogin [role="alert"] {
+  padding: 14px;
+  color: #85251b;
+  background: #ffede9;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+.mtDesk {
+  background: #f4f4ef;
+  color: #191d1f;
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+}
+.mtDesk aside {
+  background: #14181a;
+  color: #c6cbcd;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 16px;
+  gap: 46px;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.mtDesk .mtBrand {
+  margin-left: 14px;
+}
+.mtDesk aside > button {
+  margin-top: auto;
+}
+.mtDesk nav {
+  display: grid;
+  gap: 6px;
+}
+.mtDesk aside button:hover {
+  background: #ffffff10;
+}
+.mtDesk aside button[aria-current] {
+  background: var(--yellow);
+  color: #191d1f;
+}
+.mtDesk nav b,
+.mtStage b {
+  margin-left: auto;
+}
+.mtWork {
+  width: min(100%, 1450px);
+  margin: 0 auto;
+  padding: clamp(18px, 4vw, 64px);
+}
+.mtWork header,
+.mtWork footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mtWork header {
+  margin-bottom: 32px;
+}
+.mtWork header button,
+.mtWork footer button:first-child {
+  background: white;
+  border: 1px solid var(--border);
+}
+.mtWork small,
+.mtWork p,
+.mtWork a {
+  color: var(--gray);
+}
+.mtWork p {
+  margin: 18px 0;
+  max-width: 65ch;
+}
+.mtWork section,
+.mtCards button {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: clamp(16px, 2.1vw, 30px);
+  box-shadow: 0 3px 6px #10171a04;
+  min-width: 0;
+}
+.mtWork h2,
+.mtWork h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.mtWork h3 {
+  margin-top: 26px;
+  font-size: 16px;
+}
+.mtWork h2 button {
+  padding: 4px;
+}
+.mtWork em {
+  display: inline-block;
+  background: #f0f1eb;
+  padding: 4px 9px;
+  border-radius: 30px;
+  font: 600 12px var(--font-sans);
+  white-space: nowrap;
+}
+.mtWork code {
+  display: block;
+  overflow-wrap: anywhere;
+  background: #f2f3ef;
+  padding: 12px;
+  margin: 8px 0;
+}
+.mtCards,
+.mtSplit {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 20px;
+}
+.mtCards button {
+  display: block;
+  text-align: left;
+  font-size: 13px;
+  color: var(--gray);
+}
+.mtCards strong {
+  display: block;
+  font-size: 38px;
+  letter-spacing: -0.05em;
+  color: #15181b;
+  margin-top: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.mtCards button:nth-child(3) {
+  color: #fff;
+  background: #1a2023;
+  border-color: #1a2023;
+}
+.mtCards button:nth-child(3) :is(strong, svg) {
+  color: var(--yellow);
+}
+.mtCards button:hover {
+  border-color: #dfab14;
+}
+.mtSplit {
+  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+  align-items: start;
+}
+.mtSplit.inbox {
+  grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);
+}
+.mtDesk .mtStage,
+.mtDesk .mtRow {
+  width: 100%;
+  padding: 14px 6px;
+  text-align: left;
+  border-bottom: 1px solid #eaeae6;
+  border-radius: 0;
+}
+.mtDesk .mtStage:before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #dfad16;
+}
+.mtDesk .mtStage:nth-of-type(3):before {
+  background: #5887c1;
+}
+.mtDesk .mtStage:nth-of-type(4):before {
+  background: #1b3444;
+}
+.mtDesk .mtStage:last-child:before {
+  background: #208059;
+}
+.mtRow i {
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #20272a;
+  color: #fff;
+  font-size: 12px;
+}
+.mtRow > span {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.mtRow span span,
+.mtRow b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mtRow span span {
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--gray);
+}
+.mtStage:hover,
+.mtRow:hover,
+.mtRow[aria-pressed="true"] {
+  background: #fff6da;
+}
+.mtRow + .gold {
+  margin-top: 20px;
+}
+.mtDesk :is(input, textarea, select),
+.mtLogin input {
+  display: block;
+  padding: 11px 13px;
+  width: 100%;
+  background: #fafbf8;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: #15181b;
+  margin-bottom: 12px;
+  font-size: 16px;
+}
+.mtSearch {
+  position: relative;
+  display: block;
+}
+.mtSearch svg {
+  position: absolute;
+  left: 12px;
+  top: 15px;
+}
+.mtSearch input {
+  padding-left: 36px;
+}
+.mtList {
+  max-height: 62svh;
+  overflow: auto;
+}
+.mtChat {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 120px;
+  max-height: 38svh;
+  overflow: auto;
+  background: #efefea;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 16px 0;
+}
+.mtChat div {
+  padding: 10px 14px;
+  max-width: 88%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  align-self: start;
+  border-radius: 0 14px 14px;
+  background: white;
+}
+.mtChat .out {
+  background: #d1f2de;
+  align-self: end;
+  border-radius: 14px 0 14px 14px;
+}
+.mtChat span {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  color: #516057;
+}
+.mtDesk form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.mtDesk form textarea {
+  margin: 0;
+}
+.mtTable {
+  overflow: auto;
+}
+.mtTable table {
+  width: 100%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.mtTable :is(th, td) {
+  padding: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.mtTable :is(th, td):first-child {
+  text-align: left;
+}
+.mtTable td div {
+  height: 4px;
+  margin-top: 6px;
+  background: var(--yellow);
+}
+@media (max-width: 1050px) {
+  .mtDesk {
+    display: block;
+  }
+  .mtDesk aside {
+    position: static;
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    padding: 16px;
+  }
+  .mtDesk aside > button {
+    grid-area: 1/2;
+  }
+  .mtDesk nav {
+    display: flex;
+    overflow: auto;
+    grid-column: span 2;
+  }
+  .mtDesk nav button {
+    flex: none;
+  }
+  .mtDesk .mtBrand {
+    margin: 0;
+  }
+}
+@media (max-width: 760px) {
+  .mtSplit,
+  .mtSplit.inbox {
+    grid-template-columns: 1fr;
+  }
+  .mtCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .mtCards strong {
+    font-size: 30px;
+    margin-top: 4px;
+  }
+  .inbox.selected section:first-child,
+  .inbox:not(.selected) section + section {
+    display: none;
+  }
+  .mtDesk form {
+    display: grid;
+  }
+  .mtDesk form button {
+    justify-content: center;
+  }
+  .mtWork header {
+    margin-bottom: 20px;
+  }
+  .mtList {
+    max-height: none;
+  }
+}
+
+.mtReport {
+  margin-bottom: 20px;
+}
+.mtLegend {
+  display: flex;
+  gap: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.mtLegend span:before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 6px;
+  background: #23292c;
+}
+.mtLegend span + span:before,
+.mtChart i + i {
+  background: var(--yellow);
+}
+.mtChart {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  font-size: 11px;
+  text-align: center;
+  color: #51585a;
+  font-variant-numeric: tabular-nums;
+  background: repeating-linear-gradient(#edeeea 0 1px, transparent 1px 40px);
+}
+.mtChart > div > div {
+  display: flex;
+  gap: 2px;
+  align-items: end;
+  justify-content: center;
+  height: 120px;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 8px;
+}
+.mtChart i {
+  display: block;
+  width: min(16px, 35%);
+  background: #23292c;
+  border-radius: 3px 3px 0 0;
+}
+.mtChart > div:hover {
+  background: #f6bf2314;
+}
+@media (max-width: 720px) {
+  .mtChart > div:nth-child(even) span {
+    visibility: hidden;
+  }
+  .mtChart span {
+    font-size: 10px;
+  }
+}

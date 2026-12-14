@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/traffic";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -72,6 +73,7 @@ export default function OfferForm() {
       `Bucăți: ${qty}`,
       msg.trim() && `Detalii: ${msg.trim()}`,
     ].filter(Boolean);
+    track("whatsapp");
     window.open(waLink(lines.join("\n")), "_blank", "noopener");
   };
 

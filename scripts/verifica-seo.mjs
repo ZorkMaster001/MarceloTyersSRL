@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 
 const origin = "https://marcelo.example";
 const routes = ["/", ...readdirSync("src/app", { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && readdirSync("src/app/" + entry.name).includes("page.tsx"))
+  .filter((entry) => entry.name !== "admin" && entry.isDirectory() && readdirSync("src/app/" + entry.name).includes("page.tsx"))
   .map((entry) => "/" + entry.name)];
 const canonical = (path) => path === "/" ? origin : origin + path;
 const artifact = (file) => readFileSync(".next/server/app/" + file, "utf8");
