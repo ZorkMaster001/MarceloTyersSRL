@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     if (!canonicalOrigin) return [];
     const { hostname } = new URL(canonicalOrigin);
-    const alias = hostname.startsWith("www.") ? hostname.slice(4) : "www." + hostname;
+    const alias = "www." + hostname;
     return [alias.replaceAll(".", "\\."), ".+\\.vercel\\.app"].map((host) => ({
       source: "/:path*",
       has: [{ type: "host" as const, value: host }],
