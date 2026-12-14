@@ -127,7 +127,7 @@ export default function Header() {
               alt="Marcelo Tyres SRL"
               width={720}
               height={262}
-              preload
+              sizes="(min-width: 1024px) 122px, 104px"
               className="h-auto w-[104px] lg:w-[122px]"
             />
           </Link>

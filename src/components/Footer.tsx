@@ -56,7 +56,7 @@ export default function Footer() {
       {/* coloane */}
       <div className="wrap grid grid-cols-2 gap-x-6 gap-y-8 py-9 sm:gap-10 sm:py-[clamp(40px,5vw,64px)] lg:grid-cols-[1.25fr_.8fr_1fr_1.25fr]">
         <div className="col-span-2 lg:col-span-1">
-          <Image src="/img/logo.webp" alt="Marcelo Tyres SRL" width={720} height={262} className="h-auto w-[150px] sm:w-[190px]" />
+          <Image src="/img/logo.webp" alt="Marcelo Tyres SRL" sizes="(min-width: 640px) 190px, 150px" width={720} height={262} className="h-auto w-[150px] sm:w-[190px]" />
           <p className="mt-5 hidden max-w-[36ch] text-[15px] leading-relaxed text-mute sm:block">
             Anvelope OTR și agricole, reșapare camion în toate dimensiunile, service, reparații, livrare și montaj în toată țara.
           </p>
@@ -132,7 +132,7 @@ export default function Footer() {
         <span className="group/aievea flex w-fit items-center gap-2">
           Made with love by
           <span className="inline-flex items-center gap-1.5 font-semibold text-white/70 transition-colors group-hover/aievea:text-white">
-            <Image src="/img/aievea.webp" alt="" width={240} height={179} className="h-[16px] w-auto" />
+            <Image src="/img/aievea.webp" alt="" sizes="22px" width={240} height={179} className="h-[16px] w-auto" />
             Aievea
           </span>
         </span>
