@@ -11,6 +11,7 @@ const CACHE_MEDIUM = "public, max-age=604800, stale-while-revalidate=2592000"; /
 const nextConfig: NextConfig = {
   // testare pe telefon în aceeași rețea WiFi (serverul de dev blochează altfel resursele)
   allowedDevOrigins: ["10.191.227.110"],
+  serverExternalPackages: ["@libsql/client"],
   cacheComponents: true,
   partialPrefetching: true,
   images: {
@@ -31,6 +32,14 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      ...["/admin", "/api/:path*"].map(source => ({
+        source, headers: [
+          {key:"X-Robots-Tag", value:"noindex, nofollow"},
+          {key:"X-Content-Type-Options", value:"nosniff"},
+          {key:"Referrer-Policy", value:"no-referrer"},
+          {key:"Content-Security-Policy", value:"frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'; connect-src 'self'"},
+        ]
+      })),
       { source: "/intro/:path*", headers: [{ key: "Cache-Control", value: CACHE_LONG }] },
       { source: "/img/:path*", headers: [{ key: "Cache-Control", value: CACHE_MEDIUM }] },
       { source: "/video/:path*", headers: [{ key: "Cache-Control", value: CACHE_MEDIUM }] },
