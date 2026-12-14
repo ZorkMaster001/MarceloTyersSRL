@@ -1,21 +1,27 @@
 import { createHmac } from "node:crypto";
-import { storeMessage, updateReceipt } from "@/lib/desk/messages";
+import { heartbeat, storeMessage, updateReceipt } from "@/lib/desk/messages";
 import { origin, equal, raw } from "@/lib/desk/db";
-const { WA_APP_SECRET, WA_VERIFY_TOKEN, WA_PHONE_ID, WA_WABA_ID } = process.env;
+import { verifyToken } from "@/lib/desk/meta";
+
+// Verificarea webhook-ului de către Meta (o singură dată, la configurare).
 export function GET(req: Request) {
   const query = new URL(req.url).searchParams;
   const challenge = query.get("hub.challenge") || "";
+  const token = verifyToken();
   if (
     !origin() ||
-    !WA_VERIFY_TOKEN ||
+    !token ||
     query.get("hub.mode") !== "subscribe" ||
-    !equal(query.get("hub.verify_token") || "", WA_VERIFY_TOKEN) ||
+    !equal(query.get("hub.verify_token") || "", token) ||
     !/^\d+$/.test(challenge)
   )
     return new Response(null, { status: 403 });
   return new Response(challenge, { headers: { "Cache-Control": "no-store" } });
 }
+
+// Notificări: acceptate doar cu semnătura HMAC a aplicației Meta.
 export async function POST(req: Request) {
+  const { WA_APP_SECRET, WA_PHONE_ID, WA_WABA_ID } = process.env;
   if (!origin() || !WA_APP_SECRET || !WA_PHONE_ID || !WA_WABA_ID)
     return new Response(null, { status: 403 });
   const bytes = await raw(req, 1048576).catch(() => null);
@@ -32,6 +38,7 @@ export async function POST(req: Request) {
     const payload = JSON.parse(bytes.toString());
     if (payload.object !== "whatsapp_business_account")
       return new Response(null, { status: 400 });
+    let ours = false;
     for (const entry of payload.entry || [])
       for (const change of entry.changes || []) {
         const v = change.value;
@@ -41,6 +48,7 @@ export async function POST(req: Request) {
           v?.metadata?.phone_number_id !== WA_PHONE_ID
         )
           continue;
+        ours = true;
         for (const m of v.messages || []) {
           const at = Number(m.timestamp) * 1000;
           if (
@@ -51,20 +59,35 @@ export async function POST(req: Request) {
             at < Date.now() - 90 * 86400000
           )
             continue;
-          const name = String(
+          const profile = String(
             v.contacts?.find((c: { wa_id: string }) => c.wa_id === m.from)
-              ?.profile?.name || m.from,
-          ).slice(0, 100);
+              ?.profile?.name || "",
+          )
+            .replace(/[\u0000-\u001f]/g, "")
+            .slice(0, 100);
+          const media: Record<string, string> = {
+            image: "Fotografie",
+            video: "Video",
+            audio: "Mesaj vocal",
+            document: "Document",
+            sticker: "Sticker",
+            location: "Locație",
+            contacts: "Contact",
+          };
           const body = String(
             m.text?.body ||
               m.button?.text ||
               m.interactive?.button_reply?.title ||
               m.interactive?.list_reply?.title ||
-              "[Mesaj " + m.type + "]",
+              (m.location
+                ? `[Locație] ${m.location.name || ""} https://maps.google.com/?q=${Number(m.location.latitude)},${Number(m.location.longitude)}`
+                : "") ||
+              (m[m.type]?.caption ? `[${media[m.type] || m.type}] ${m[m.type].caption}` : "") ||
+              "[" + (media[m.type] || "Mesaj " + m.type) + "]",
           ).slice(0, 5000);
           await storeMessage(
             { id: m.id, phone: m.from, body, at, outgoing: 0, state: "Primit" },
-            name,
+            profile,
           );
         }
         for (const s of v.statuses || []) {
@@ -72,8 +95,10 @@ export async function POST(req: Request) {
             await updateReceipt(s.recipient_id, s.id, s.status);
         }
       }
+    if (ours) await heartbeat().catch(() => {});
     return new Response("OK");
   } catch {
+    // 503 = Meta reîncearcă mai târziu; nimic nu se pierde
     return new Response(null, { status: 503 });
   }
 }

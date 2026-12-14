@@ -1,6 +1,8 @@
 import { db, hash } from "./db";
 import type { Message } from "./model";
-export async function storeMessage(message: Message, name?: string) {
+
+// O tranzacție pe mesaj: 2 citiri (clientul + mesajul, pentru deduplicare) și 2 scrieri.
+export async function storeMessage(message: Message, profile?: string) {
   const { phone, id, at, body, outgoing } = message;
   const contact = db().collection("contacts").doc(phone);
   const ref = contact.collection("messages").doc(hash(id));
@@ -9,19 +11,30 @@ export async function storeMessage(message: Message, name?: string) {
     if (copy.exists) return;
     const data = old.data();
     tx.create(ref, message);
-    if (!outgoing) tx.create(db().collection("incoming").doc(hash(id)), { at });
+    const now = Date.now();
+    const incoming = !outgoing && at >= (data?.lastin || 0);
     tx.set(
       contact,
       {
         phone,
-        updated: Math.max(data?.updated || 0, at),
-        ...(!data ? { stage: "Nou", note: "" } : {}),
-        ...(!outgoing && at >= (data?.lastin || 0)
+        updated: Math.max(data?.updated || 0, now),
+        ...(!data
           ? {
-              name: name || phone,
+              name: profile || "+" + phone,
+              note: "",
+              source: outgoing ? "manual" : "whatsapp",
+              created: now,
+              lastin: 0,
+            }
+          : {}),
+        ...(data?.deleted ? { deleted: false } : {}),
+        ...(incoming
+          ? {
               lastin: at,
-              ...(data?.stage === "Livrat" && at > data.updated
-                ? { stage: "Nou" }
+              ...(profile ? { profile } : {}),
+              // numele rămâne cel ales în panou; doar un nume provizoriu (numărul) e înlocuit
+              ...(profile && data && (!data.name || data.name === "+" + phone)
+                ? { name: profile }
                 : {}),
             }
           : {}),
@@ -33,6 +46,7 @@ export async function storeMessage(message: Message, name?: string) {
     );
   });
 }
+
 export async function updateReceipt(phone: string, id: string, state: string) {
   if (!/^\d{6,15}$/.test(phone) || !id) return;
   const ref = db()
@@ -49,4 +63,14 @@ export async function updateReceipt(phone: string, id: string, state: string) {
     )
       tx.update(ref, { state });
   });
+}
+
+// Panoul arată „ultimul eveniment primit de la Meta”; scriem cel mult o dată la 10 minute.
+let lastBeat = 0;
+export async function heartbeat() {
+  if (Date.now() - lastBeat < 600000) return;
+  lastBeat = Date.now();
+  await db()
+    .doc("private/whatsapp")
+    .set({ webhook: lastBeat }, { merge: true });
 }
