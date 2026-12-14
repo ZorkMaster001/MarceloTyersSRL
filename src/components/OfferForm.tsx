@@ -92,7 +92,7 @@ export default function OfferForm() {
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <span className="grid size-10 shrink-0 place-content-center overflow-hidden rounded-full bg-[#0b0c0d] ring-2 ring-accent/80">
-              <Image src="/img/brand/mt-dark.webp" alt="" width={192} height={192} className="size-full object-cover" />
+              <Image src="/img/brand/mt-dark.webp" alt="Monograma Marcelo Tyres" aria-hidden="true" sizes="40px" width={192} height={192} className="size-full object-cover" />
             </span>
             <span className="leading-tight">
               <span className="block text-[15.5px] font-semibold">Cerere de ofertă</span>
@@ -144,7 +144,7 @@ export default function OfferForm() {
                       <label key={o} className="group relative cursor-pointer">
                         <input type="radio" name="svc" value={o} checked={on} onChange={() => pick(o)} className="peer sr-only" />
                         <span className="flex h-full flex-col items-center rounded-2xl bg-white px-2 pt-3 pb-3.5 text-center ring-1 ring-black/[.07] transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-[0_14px_30px_-18px_rgba(0,0,0,.45)] peer-checked:ring-2 peer-checked:ring-text peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
-                          <Image src={`/img/brand/${ICONS[o]}.webp`} alt="" sizes="(min-width: 640px) 57px, 52px" width={240} height={270} className="h-[58px] w-auto object-contain transition-transform duration-300 group-hover:scale-105 sm:h-[64px]" />
+                          <Image src={`/img/brand/${ICONS[o]}.webp`} alt={o} aria-hidden="true" sizes="(min-width: 640px) 57px, 52px" width={240} height={270} className="h-[58px] w-auto object-contain transition-transform duration-300 group-hover:scale-105 sm:h-[64px]" />
                           <span className="mt-2 text-[13px] leading-snug font-semibold">{o}</span>
                         </span>
                         <span aria-hidden="true" className={`absolute top-2 right-2 grid size-5 place-content-center rounded-full bg-accent transition ${on ? "scale-100 opacity-100" : "scale-50 opacity-0"}`}>
@@ -213,7 +213,7 @@ export default function OfferForm() {
                     <button type="button" onClick={() => go(0)} className="text-[12.5px] font-semibold text-text/60 underline-offset-2 hover:text-text hover:underline">Modifică</button>
                   </div>
                   <div className="mt-3 flex items-center gap-3">
-                    {svc && <Image src={`/img/brand/${ICONS[svc]}.webp`} alt="" sizes="40px" width={240} height={270} className="h-11 w-auto object-contain" />}
+                    {svc && <Image src={`/img/brand/${ICONS[svc]}.webp`} alt={svc} aria-hidden="true" sizes="40px" width={240} height={270} className="h-11 w-auto object-contain" />}
                     <div className="min-w-0 leading-snug">
                       <p className="text-[15px] font-semibold">{svc ?? "Serviciu neales"}</p>
                       <p className="text-[13.5px] text-gray">

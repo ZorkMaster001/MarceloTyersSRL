@@ -107,7 +107,7 @@ export default function Preloader() {
             <picture>
               <source media="(max-width: 767px)" srcSet="/img/brand/loading-bg-sm.webp?v=2" />
               { }
-              <img src="/img/brand/loading-bg.webp?v=2" alt="" fetchPriority="high" className="h-full w-full object-cover object-[50%_60%]" />
+              <img src="/img/brand/loading-bg.webp?v=2" alt="Anvelope pentru utilaje grele" aria-hidden="true" fetchPriority="high" className="h-full w-full object-cover object-[50%_60%]" />
             </picture>
           </motion.div>
           <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(12,13,15,.55)_0%,rgba(12,13,15,.12)_45%,rgba(12,13,15,.4)_100%)]" />

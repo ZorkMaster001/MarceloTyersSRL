@@ -29,7 +29,7 @@ const ITEMS = [
 export default function Trust() {
   return (
     <section aria-labelledby="trust-h" className="sec relative isolate overflow-hidden bg-ink">
-      <Image src="/img/brand/textura.webp" alt="" fill sizes="100vw" aria-hidden="true" className="-z-20 object-cover opacity-[.14]" />
+      <Image src="/img/brand/textura.webp" alt="Textură de fundal" fill sizes="100vw" aria-hidden="true" className="-z-20 object-cover opacity-[.14]" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_50%_0%,rgba(244,180,0,.12),transparent_70%)]" />
 
       <div className="wrap">
@@ -68,7 +68,8 @@ export default function Trust() {
               <span aria-hidden="true" className="absolute top-10 left-1/2 size-40 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(244,180,0,.22),transparent_65%)] blur-lg transition-opacity duration-500 group-hover:opacity-100 md:opacity-70" />
               <Image
                 src={`/img/brand/${it.ic}.webp`}
-                alt=""
+                alt={it.t} aria-hidden="true"
+                sizes="(min-width: 1024px) 170px, 150px"
                 width={420}
                 height={420}
                 className="relative h-auto w-[150px] drop-shadow-[0_22px_30px_rgba(0,0,0,.7)] transition-transform duration-700 ease-out-expo group-hover:-translate-y-1 group-hover:scale-[1.03] lg:w-[170px]"

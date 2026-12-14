@@ -31,7 +31,7 @@ export default function Hero() {
   return (
     <section ref={ref} id="acasa" className="relative isolate flex min-h-svh flex-col overflow-hidden bg-ink">
       <motion.div style={{ y: imgY }} className="absolute inset-0 -z-20 scale-[1.06]" aria-hidden="true">
-        <Image src="/img/brand/hero.webp" alt="" fill preload sizes="100vw" className="object-cover object-[72%_60%] lg:object-[100%_55%]" />
+        <Image src="/img/brand/hero.webp" alt="Utilaj echipat cu anvelope OTR" fill preload sizes="100vw" className="object-cover object-[72%_60%] lg:object-[100%_55%]" />
       </motion.div>
       <div
         aria-hidden="true"

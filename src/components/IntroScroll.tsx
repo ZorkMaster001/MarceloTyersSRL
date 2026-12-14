@@ -240,7 +240,7 @@ export default function IntroScroll() {
       <img
         ref={fly}
         src="/img/logo.webp"
-        alt=""
+        alt="Sigla Marcelo Tyres"
         aria-hidden="true"
         className="pointer-events-none fixed top-0 left-0 z-[120] h-auto origin-top-left opacity-0 will-change-transform"
       />

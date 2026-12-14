@@ -24,7 +24,7 @@ export default function Footer() {
     <footer className="relative isolate overflow-hidden bg-[#0a0b0d] pb-[calc(24px+env(safe-area-inset-bottom))]">
       <picture>
         <source media="(max-width: 767px)" srcSet="/img/brand/footer-bg-sm.webp" />
-        <img aria-hidden="true" src="/img/brand/footer-bg.webp" alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-90" />
+        <img aria-hidden="true" src="/img/brand/footer-bg.webp" alt="Fundal cu anvelope Marcelo Tyres" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-90" />
       </picture>
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(10,11,13,.55)_0%,rgba(10,11,13,.72)_40%,rgba(10,11,13,.92)_100%)]" />
 
@@ -62,7 +62,7 @@ export default function Footer() {
           </p>
           <div className="mt-6 hidden items-center gap-3 sm:flex">
             <span className="grid size-11 place-content-center overflow-hidden rounded-full bg-[#0b0c0d] ring-2 ring-white/10">
-              <Image src="/img/brand/mt-dark.webp" alt="" width={192} height={192} className="size-full object-cover" />
+              <Image src="/img/brand/mt-dark.webp" alt="Monograma Marcelo Tyres" aria-hidden="true" sizes="44px" width={192} height={192} className="size-full object-cover" />
             </span>
             <span className="text-[13.5px] leading-tight text-white/70">
               Marcelo Tyres SRL
@@ -132,7 +132,7 @@ export default function Footer() {
         <span className="group/aievea flex w-fit items-center gap-2">
           Made with love by
           <span className="inline-flex items-center gap-1.5 font-semibold text-white/70 transition-colors group-hover/aievea:text-white">
-            <Image src="/img/aievea.webp" alt="" sizes="22px" width={240} height={179} className="h-[16px] w-auto" />
+            <Image src="/img/aievea.webp" alt="Sigla Aievea" aria-hidden="true" sizes="22px" width={240} height={179} className="h-[16px] w-auto" />
             Aievea
           </span>
         </span>

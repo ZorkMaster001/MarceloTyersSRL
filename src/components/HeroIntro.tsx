@@ -2,6 +2,7 @@
 /* `state` e un obiect mutabil citit de bucla 3D în fiecare cadru — mutația e intenționată. */
 /* eslint-disable react-hooks/immutability */
 
+import NextImage from "next/image";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
@@ -366,8 +367,7 @@ export default function HeroIntro() {
     return (
       <section id="acasa" aria-label="Marcelo Tyres" className="relative grid min-h-[70svh] place-content-center bg-[#141618] px-6 pt-24 pb-16 text-center">
         <h1 className="sr-only">Marcelo Tyres SRL: anvelope OTR, agricole și reșapare camion</h1>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/img/logo-lg.webp" alt="" className="mx-auto h-auto w-[min(520px,86vw)]" />
+        <NextImage src="/img/logo-lg.webp" alt="Sigla Marcelo Tyres" width={1100} height={400} preload sizes="(min-width: 605px) 520px, 86vw" className="mx-auto h-auto w-[min(520px,86vw)]" />
         <p className="label mt-6 text-white/70">Anvelope OTR · Agricole · Reșapare camion</p>
       </section>
     );
@@ -385,8 +385,7 @@ export default function HeroIntro() {
           <div className="pointer-events-none absolute inset-x-6 top-[56%] lg:inset-x-auto lg:top-1/2 lg:right-[6%] lg:w-[min(600px,42vw)] lg:-translate-y-1/2">
           <div ref={heroLogo} className="will-change-transform">
             <h1 className="sr-only">Marcelo Tyres SRL: anvelope OTR, agricole și reșapare camion</h1>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img data-hero-in src="/img/logo-lg.webp" alt="" className="mx-auto h-auto w-[min(520px,86vw)] drop-shadow-[0_24px_50px_rgba(0,0,0,.85)] lg:w-full" />
+            <NextImage data-hero-in src="/img/logo-lg.webp" alt="Sigla Marcelo Tyres" width={1100} height={400} preload sizes="(min-width: 1429px) 600px, (min-width: 1024px) 42vw, (min-width: 605px) 520px, 86vw" className="mx-auto h-auto w-[min(520px,86vw)] drop-shadow-[0_24px_50px_rgba(0,0,0,.85)] lg:w-full" />
             <p data-hero-in className="label mt-6 text-center text-white/70">Anvelope OTR · Agricole · Reșapare camion</p>
           </div>
           </div>
@@ -423,7 +422,7 @@ export default function HeroIntro() {
             <div ref={w2pos} className="absolute top-0 left-0 w-[min(46vw,210px)] will-change-transform">
               <div ref={w2roll}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img ref={w2img} src="/img/brand/wheel-2d.webp" alt="" width={336} height={336} className="h-auto w-full drop-shadow-[0_26px_30px_rgba(0,0,0,.7)]" />
+                <img ref={w2img} src="/img/brand/wheel-2d.webp" alt="Roată de utilaj" aria-hidden="true" width={336} height={336} className="h-auto w-full drop-shadow-[0_26px_30px_rgba(0,0,0,.7)]" />
               </div>
             </div>
           </div>

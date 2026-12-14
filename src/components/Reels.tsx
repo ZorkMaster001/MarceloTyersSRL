@@ -100,7 +100,7 @@ function Phone({ r, featured = false }: { r: (typeof REELS)[number]; featured?: 
             <div className="flex items-center gap-2">
               <span className="grid size-8 place-content-center overflow-hidden rounded-full bg-[#0b0c0d] ring-2 ring-white/80">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/img/brand/mt-dark.webp" alt="" className="size-full object-cover" />
+                <img src="/img/brand/mt-dark.webp" alt="Monograma Marcelo Tyres" aria-hidden="true" className="size-full object-cover" />
               </span>
               <span className="text-[13px] font-semibold">marcelotyres</span>
               <span className="rounded-md px-2 py-0.5 text-[11px] font-semibold ring-1 ring-white/70">Urmărește</span>

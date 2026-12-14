@@ -8,7 +8,7 @@ export function Marquee() {
     <div aria-hidden="true" className="overflow-hidden bg-black">
       <div className="flex w-max animate-marquee">
         {[0, 1, 2, 3].map((i) => (
-          <Image key={i} src="/img/banda.webp" alt="" width={1119} height={160} sizes="1119px" className="h-[clamp(64px,6.5vw,96px)] w-auto flex-none" />
+          <Image key={i} src="/img/banda.webp" alt="Bandă cu sigla Marcelo Tyres" aria-hidden="true" width={1119} height={160} sizes="(min-width: 1477px) 672px, (min-width: 985px) 45.5vw, 448px" className="h-[clamp(64px,6.5vw,96px)] w-auto flex-none" />
         ))}
       </div>
     </div>
@@ -56,8 +56,9 @@ export function Services() {
               >
                 <Image
                   src={`/img/brand/${s.ic}.webp`}
-                  alt=""
+                  alt={s.t} aria-hidden="true"
                   width={240}
+                  sizes="(min-width: 640px) 86px, 64px"
                   height={270}
                   className="h-[72px] w-[64px] shrink-0 object-contain transition-transform duration-500 ease-out-expo group-hover:scale-105 sm:h-[96px] sm:w-[86px]"
                 />
@@ -84,7 +85,7 @@ const RANGE = [
 export function Range() {
   return (
     <section id="gama" className="sec relative isolate overflow-hidden bg-ink">
-      <Image src="/img/brand/textura.webp" alt="" fill sizes="100vw" aria-hidden="true" className="-z-10 object-cover opacity-[.22]" />
+      <Image src="/img/brand/textura.webp" alt="Textură de fundal" fill sizes="100vw" aria-hidden="true" className="-z-10 object-cover opacity-[.22]" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-ink via-ink/70 to-ink" />
       <div className="wrap">
         <header className="mb-12 grid gap-6 lg:mb-16 lg:grid-cols-[1.1fr_1fr] lg:items-end">
@@ -140,7 +141,7 @@ const STEPS = [
 export function Retread() {
   return (
     <section id="resapare" className="sec relative isolate overflow-hidden bg-ink">
-      <Image src="/img/brand/textura.webp" alt="" fill sizes="100vw" aria-hidden="true" className="-z-10 object-cover opacity-[.16]" />
+      <Image src="/img/brand/textura.webp" alt="Textură de fundal" fill sizes="100vw" aria-hidden="true" className="-z-10 object-cover opacity-[.16]" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-b from-ink via-ink/60 to-ink" />
       <div className="wrap">
         <header className="mb-10 grid gap-6 lg:mb-14 lg:grid-cols-[1.1fr_1fr] lg:items-end">
@@ -173,7 +174,7 @@ export function Retread() {
             >
               <Image
                 src={`/img/brand/step-0${i + 1}.webp`}
-                alt=""
+                alt={`Pasul ${i + 1}`} aria-hidden="true" sizes="(min-width: 640px) 64px, 56px"
                 width={360}
                 height={180}
                 className="mt-0.5 h-auto w-[56px] shrink-0 drop-shadow-[0_8px_12px_rgba(0,0,0,.7)] sm:w-[64px]"
@@ -269,7 +270,7 @@ const WHY = [
 export function Why() {
   return (
     <section className="sec relative isolate overflow-hidden bg-ink-2">
-      <Image src="/img/brand/textura.webp" alt="" fill sizes="100vw" aria-hidden="true" className="-z-10 object-cover opacity-[.14]" />
+      <Image src="/img/brand/textura.webp" alt="Textură de fundal" fill sizes="100vw" aria-hidden="true" className="-z-10 object-cover opacity-[.14]" />
       <div className="wrap">
         <header className="mb-12 max-w-[640px] lg:mb-16">
           <Reveal as="h2" className="h2-display">
@@ -279,7 +280,7 @@ export function Why() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {WHY.map((w, i) => (
             <Reveal key={w.t} delay={i * 0.06} className="rounded-xl bg-white/[.03] p-6 lg:p-7">
-              <Image src={`/img/brand/${w.ic}.webp`} alt="" width={320} height={320} className="size-[76px] object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,.55)] lg:size-[88px]" />
+              <Image src={`/img/brand/${w.ic}.webp`} alt={w.t} aria-hidden="true" sizes="(min-width: 1024px) 88px, 76px" width={320} height={320} className="size-[76px] object-contain drop-shadow-[0_14px_22px_rgba(0,0,0,.55)] lg:size-[88px]" />
               <h3 className="mt-5 text-[18px] leading-snug font-semibold text-white">{w.t}</h3>
               <p className="mt-2 text-[15px] text-mute">{w.d}</p>
             </Reveal>

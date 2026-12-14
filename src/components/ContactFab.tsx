@@ -107,7 +107,7 @@ export default function ContactFab() {
                 <div className="flex items-center gap-3">
                   <span aria-hidden="true" className="grid size-12 shrink-0 place-content-center overflow-hidden rounded-full bg-[#0b0c0d] ring-2 ring-accent/80">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/img/brand/mt-dark.webp" alt="" className="size-full object-cover" />
+                    <img src="/img/brand/mt-dark.webp" alt="Monograma Marcelo Tyres" aria-hidden="true" className="size-full object-cover" />
                   </span>
                   <div className="min-w-0 leading-tight">
                     <p className="text-[16px] font-semibold">Marcelo Tyres</p>
@@ -211,7 +211,7 @@ export default function ContactFab() {
             >
               <span aria-hidden="true" className="mt-0.5 grid size-10 shrink-0 place-content-center overflow-hidden rounded-full bg-[#0b0c0d] ring-2 ring-accent/70">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/img/brand/mt-dark.webp" alt="" className="size-full object-cover" />
+                <img src="/img/brand/mt-dark.webp" alt="Monograma Marcelo Tyres" aria-hidden="true" className="size-full object-cover" />
               </span>
               <span className="min-w-0">
                 <span className="flex items-center gap-1.5 text-[13px] font-semibold">
@@ -268,7 +268,7 @@ export default function ContactFab() {
           ) : (
             <motion.span key="c" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={{ duration: 0.3, ease }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/img/brand/contact.webp" alt="" className="size-[76px] object-contain drop-shadow-[0_12px_22px_rgba(0,0,0,.6)] transition-transform duration-700 ease-out-expo group-hover:rotate-[-12deg] md:size-[84px]" />
+              <img src="/img/brand/contact.webp" alt="Telefon pentru contact" aria-hidden="true" className="size-[76px] object-contain drop-shadow-[0_12px_22px_rgba(0,0,0,.6)] transition-transform duration-700 ease-out-expo group-hover:rotate-[-12deg] md:size-[84px]" />
             </motion.span>
           )}
         </AnimatePresence>
