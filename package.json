@@ -6,11 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:admin": "node scripts/emulator.mjs",
+    "admin:local": "node scripts/emulator.mjs dev"
   },
   "dependencies": {
+    "@google-cloud/firestore": "^9.4.1",
     "@gsap/react": "^2.1.2",
-    "@libsql/client": "^0.18.0",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@simplewebauthn/browser": "^14.2.0",

@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
-import { db, sql, origin, equal, raw } from "@/lib/desk/db";
+import { storeMessage, updateReceipt } from "@/lib/desk/messages";
+import { origin, equal, raw } from "@/lib/desk/db";
 const { WA_APP_SECRET, WA_VERIFY_TOKEN, WA_PHONE_ID, WA_WABA_ID } = process.env;
 export function GET(req: Request) {
   const query = new URL(req.url).searchParams;
@@ -61,31 +62,14 @@ export async function POST(req: Request) {
               m.interactive?.list_reply?.title ||
               "[Mesaj " + m.type + "]",
           ).slice(0, 5000);
-          await (
-            await db()
-          ).batch(
-            [
-              {
-                sql: "INSERT OR IGNORE INTO messages VALUES(?,?,?,?,0,'Primit')",
-                args: [m.id, m.from, body, at],
-              },
-              {
-                sql: "INSERT INTO contacts(phone,name,lastin,updated) SELECT ?,?,?,? WHERE changes()=1 ON CONFLICT(phone) DO UPDATE SET lastin=excluded.lastin,name=excluded.name,updated=max(updated,excluded.updated),stage=CASE WHEN stage='Livrat' THEN 'Nou' ELSE stage END WHERE excluded.lastin>lastin",
-                args: [m.from, name, at, at],
-              },
-            ],
-            "write",
+          await storeMessage(
+            { id: m.id, phone: m.from, body, at, outgoing: 0, state: "Primit" },
+            name,
           );
         }
         for (const s of v.statuses || []) {
           if (["sent", "delivered", "read", "failed"].includes(s.status))
-            await sql(
-              "UPDATE messages SET state=? WHERE outgoing=1 AND id=? AND phone=? AND state!='read' AND (state!='delivered' OR ?='read')",
-              s.status,
-              s.id,
-              s.recipient_id,
-              s.status,
-            );
+            await updateReceipt(s.recipient_id, s.id, s.status);
         }
       }
     return new Response("OK");

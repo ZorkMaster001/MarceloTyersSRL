@@ -43,3 +43,8 @@ next-env.d.ts
 .vercel
 
 /admin-local.db*
+
+/.firebase/
+*-debug.log
+*adminsdk*.json
+/service-account*.json

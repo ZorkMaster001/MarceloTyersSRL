@@ -11,7 +11,7 @@ const CACHE_MEDIUM = "public, max-age=604800, stale-while-revalidate=2592000"; /
 const nextConfig: NextConfig = {
   // testare pe telefon în aceeași rețea WiFi (serverul de dev blochează altfel resursele)
   allowedDevOrigins: ["10.191.227.110"],
-  serverExternalPackages: ["@libsql/client"],
+  serverExternalPackages: ["@google-cloud/firestore"],
   cacheComponents: true,
   partialPrefetching: true,
   images: {

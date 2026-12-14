@@ -8,20 +8,17 @@ import {
 } from "@simplewebauthn/server";
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { sql, hash, equal, origin, limited } from "./db";
+import { db, hash, equal, origin, limited } from "./db";
 
 const random = () => randomBytes(32).toString("base64url");
 const cookieName = (name: string) =>
   origin()?.startsWith("https:") ? "__Host-mt-" + name : "mt-" + name;
 async function token(kind: string, value: string, seconds: number) {
   const secret = random();
-  await sql(
-    "INSERT INTO tokens VALUES(?,?,?,?)",
-    hash(secret),
-    kind,
-    value,
-    Date.now() + seconds * 1000,
-  );
+  await db()
+    .collection("tokens")
+    .doc(hash(secret))
+    .create({ kind, value, expires: Date.now() + seconds * 1000 });
   (await cookies()).set(cookieName(kind), secret, {
     httpOnly: true,
     secure: origin()?.startsWith("https:"),
@@ -35,17 +32,18 @@ async function read(kind: string, consume = false) {
     key = cookieName(kind),
     secret = jar.get(key)?.value;
   if (!secret) return;
-  const condition = " WHERE hash=? AND kind=? AND expires>?";
-  const result = await sql(
-    consume
-      ? "DELETE FROM tokens" + condition + " RETURNING value"
-      : "SELECT value FROM tokens" + condition,
-    hash(secret),
-    kind,
-    Date.now(),
-  );
+  const ref = db().collection("tokens").doc(hash(secret));
+  const data = consume
+    ? await db().runTransaction(async (tx) => {
+        const record = (await tx.get(ref)).data();
+        if (record?.kind === kind) tx.delete(ref);
+        return record;
+      })
+    : (await ref.get()).data();
   if (consume) jar.delete(key);
-  return result.rows[0]?.value;
+  return data?.kind === kind && data.expires > Date.now()
+    ? data.value
+    : undefined;
 }
 export async function authorized(logout = false) {
   return (await read("session", logout)) === "owner";
@@ -59,10 +57,20 @@ export async function identify({ action, code, response }: Input) {
   const expectedOrigin = origin()!,
     rpID = new URL(expectedOrigin).hostname;
   if (await limited("auth", 40, 60000)) return;
-  const owner = (await sql("SELECT * FROM owner")).rows[0];
+  const ref = db().doc("private/owner");
+  const snapshot = await ref.get();
+  const owner = snapshot.data();
   if (action === "begin") {
-    await sql("DELETE FROM tokens WHERE expires<=?", Date.now());
-    await sql("DELETE FROM limits WHERE expires<=?", Date.now());
+    const expired = await db()
+      .collection("tokens")
+      .where("expires", "<=", Date.now())
+      .limit(30)
+      .get();
+    if (!expired.empty) {
+      const batch = db().batch();
+      expired.docs.forEach((doc) => batch.delete(doc.ref));
+      await batch.commit();
+    }
     if (!owner) {
       const digest = process.env.ADMIN_SETUP_HASH;
       if (!digest || !code || !equal(hash(code), digest)) return;
@@ -101,12 +109,11 @@ export async function identify({ action, code, response }: Input) {
     });
     if (!check.verified) return;
     const c = check.registrationInfo.credential;
-    await sql(
-      "INSERT INTO owner VALUES(1,?,?,?)",
-      c.id,
-      Buffer.from(c.publicKey).toString("base64url"),
-      c.counter,
-    );
+    await ref.create({
+      keyid: c.id,
+      publickey: Buffer.from(c.publicKey).toString("base64url"),
+      counter: c.counter,
+    });
   } else if (kind === "login" && owner && response.id === owner.keyid) {
     const check = await verifyAuthenticationResponse({
       ...options,
@@ -120,19 +127,12 @@ export async function identify({ action, code, response }: Input) {
       },
     });
     if (!check.verified) return;
-    if (
-      !(
-        await sql(
-          "UPDATE owner SET counter=? WHERE keyid=? AND counter=?",
-          check.authenticationInfo.newCounter,
-          response.id,
-          owner.counter,
-        )
-      ).rowsAffected
-    )
-      return;
+    await ref.update(
+      { counter: check.authenticationInfo.newCounter },
+      { lastUpdateTime: snapshot.updateTime! },
+    );
   } else return;
-  await sql("INSERT INTO audit VALUES(?,?,NULL)", Date.now(), kind);
+  await db().collection("audit").add({ at: Date.now(), action: kind });
   await token("session", "owner", 3600);
   return { ok: true };
 }

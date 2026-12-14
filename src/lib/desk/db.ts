@@ -1,4 +1,4 @@
-import { createClient, type Client, type InValue } from "@libsql/client";
+import { Firestore } from "@google-cloud/firestore";
 import { createHash, timingSafeEqual } from "node:crypto";
 
 export function origin() {
@@ -19,44 +19,33 @@ export function origin() {
     return url;
 }
 
-let connection: Promise<Client> | undefined;
-async function open() {
-  const url = process.env.TURSO_DATABASE_URL;
-  const authToken = process.env.TURSO_AUTH_TOKEN;
-  if (
-    !origin() ||
-    !(
-      (url?.startsWith("libsql://") && authToken) ||
-      (!process.env.VERCEL &&
-        (url === "file:admin-local.db" ||
-          /^file:\.next\/admin-test-[a-f0-9-]+\.db$/.test(url || "")))
-    )
-  )
-    throw Error("config");
-  const client = createClient({ url: url!, authToken });
-  await client.batch(
-    [
-      "CREATE TABLE IF NOT EXISTS owner (id INTEGER PRIMARY KEY CHECK(id=1), keyid TEXT UNIQUE, publickey TEXT, counter INTEGER)",
-      "CREATE TABLE IF NOT EXISTS tokens (hash TEXT PRIMARY KEY, kind TEXT, value TEXT, expires INTEGER)",
-      "CREATE TABLE IF NOT EXISTS limits (bucket TEXT PRIMARY KEY, count INTEGER, expires INTEGER)",
-      "CREATE TABLE IF NOT EXISTS traffic (day TEXT, path TEXT, event TEXT, n INTEGER, PRIMARY KEY(day,path,event))",
-      "CREATE TABLE IF NOT EXISTS contacts (phone TEXT PRIMARY KEY, name TEXT, lastin INTEGER, stage TEXT DEFAULT 'Nou', note TEXT DEFAULT '', updated INTEGER)",
-      "CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, phone TEXT, body TEXT, at INTEGER, outgoing INTEGER, state TEXT)",
-      "CREATE INDEX IF NOT EXISTS thread ON messages(phone,at)",
-      "CREATE TABLE IF NOT EXISTS audit (at INTEGER, action TEXT, phone TEXT)",
-    ],
-    "write",
-  );
-  return client;
-}
+let connection: Firestore | undefined;
+export const projectId = "marcelo-tyres-srl";
 export function db() {
-  return (connection ??= open().catch((e) => {
-    connection = undefined;
-    throw e;
+  if (!origin()) throw Error("ADMIN_ORIGIN");
+  if (connection) return connection;
+  const host = process.env.FIRESTORE_EMULATOR_HOST;
+  if (host) {
+    const demo = process.env.GCLOUD_PROJECT || "demo-marcelo";
+    if (
+      process.env.VERCEL ||
+      !/^127\.0\.0\.1:\d+$/.test(host) ||
+      !/^demo-[a-z0-9-]+$/.test(demo) ||
+      !origin()?.startsWith("http://localhost:")
+    )
+      throw Error("Emulator local invalid");
+    return (connection = new Firestore({ projectId: demo }));
+  }
+  const secret = process.env.FIREBASE_SERVICE_ACCOUNT;
+  if (!secret) throw Error("Lipsește configurarea Firebase");
+  const { project_id, client_email, private_key } = JSON.parse(secret);
+  if (project_id !== projectId || !client_email || !private_key)
+    throw Error("Proiect Firebase invalid");
+  return (connection = new Firestore({
+    projectId,
+    credentials: { client_email, private_key },
+    preferRest: true,
   }));
-}
-export async function sql(sql: string, ...args: InValue[]) {
-  return (await db()).execute({ sql, args });
 }
 export const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 export const equal = (a: string, b: string) =>
@@ -68,12 +57,14 @@ export function day(time = Date.now()) {
 }
 export async function limited(key: string, max: number, period: number) {
   const slot = Math.floor(Date.now() / period);
-  const result = await sql(
-    "INSERT INTO limits VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1 RETURNING count",
-    key + ":" + slot,
-    (slot + 1) * period,
-  );
-  return Number(result.rows[0].count) > max;
+  const ref = db().collection("limits").doc(key);
+  return db().runTransaction(async (tx) => {
+    const data = (await tx.get(ref)).data();
+    const count = data?.slot === slot ? Number(data.count) : 0;
+    if (count >= max) return true;
+    tx.set(ref, { slot, count: count + 1 });
+    return false;
+  });
 }
 export function local(req: Request) {
   const site = origin();
