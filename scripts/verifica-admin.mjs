@@ -1,11 +1,18 @@
+// Test complet al panoului pe emulatorul Firestore (rulează cu: npm run build && npm run test:admin).
+// Acoperă: acces privat, semnătura Meta, webhook, passkey virtual, CRM (clienți, comenzi multiple,
+// etape, căutare), sincronizare incrementală, statistici, setări, telefon, deconectare peste tot.
 import { chromium } from "playwright-core";
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID, createHash, createHmac } from "node:crypto";
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { mkdirSync } from "node:fs";
+
 const origin = "http://localhost:38941";
 if (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8187")
   throw Error("Rulează npm run test:admin");
+const shots = process.env.ADMIN_SCREENSHOT ? ".next/qa" : "";
+if (shots) mkdirSync(shots, { recursive: true });
 const code = randomBytes(32).toString("hex"),
   secret = randomBytes(32).toString("hex");
 const env = {
@@ -24,17 +31,11 @@ const env = {
 };
 const server = spawn(
   process.execPath,
-  [
-    "node_modules/next/dist/bin/next",
-    "start",
-    "-H",
-    "127.0.0.1",
-    "-p",
-    "38941",
-  ],
+  ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", "38941"],
   { env, stdio: "inherit" },
 );
 let browser;
+const ok = (m) => console.log("OK " + m);
 try {
   for (let i = 0; i < 80; i++) {
     if (server.exitCode !== null) throw Error("Server oprit");
@@ -51,20 +52,21 @@ try {
       headers: { origin, "Content-Type": "application/json", ...headers },
       body: JSON.stringify(data),
     });
-  assert.equal((await post("admin", { action: "overview" })).status, 401);
-  assert.equal(
-    (await post("admin", { action: "begin", code: "invalid" })).status,
-    401,
-  );
-  assert.equal(
-    (await post("traffic", { path: "/contact", event: "view" })).status,
-    204,
-  );
-  assert.equal(
-    (await post("traffic", { path: "/admin", event: "view" })).status,
-    400,
-  );
-  const msg = {
+
+  // --- acces fără sesiune ---
+  assert.equal((await post("admin", { action: "sync" })).status, 401);
+  assert.equal((await post("admin", { action: "begin", code: "invalid" })).status, 401);
+  assert.equal((await post("admin", { action: "sync" }, { origin: "https://atacator.ro" })).status, 403);
+  const first = await (await post("admin", { action: "begin" })).json();
+  assert.equal(first.empty, true, "fără chei, login-ul cere activare");
+  ok("acces privat, CSRF prin Origin");
+
+  // --- trafic ---
+  assert.equal((await post("traffic", { path: "/contact", event: "view" })).status, 204);
+  assert.equal((await post("traffic", { path: "/admin", event: "view" })).status, 400);
+
+  // --- webhook Meta ---
+  const message = (id, body, name = "Client Test", from = "40700000000", at = Date.now()) => ({
     object: "whatsapp_business_account",
     entry: [
       {
@@ -74,44 +76,37 @@ try {
             field: "messages",
             value: {
               metadata: { phone_number_id: "123" },
-              messages: [
-                {
-                  from: "40700000000",
-                  timestamp: String(Math.floor(Date.now() / 1000)),
-                  id: "demo",
-                  text: { body: "Cerere de test" },
-                  type: "text",
-                },
-              ],
-              contacts: [
-                { wa_id: "40700000000", profile: { name: "Client Test" } },
-              ],
+              messages: [{ from, timestamp: String(Math.floor(at / 1000)), id, text: { body }, type: "text" }],
+              contacts: [{ wa_id: from, profile: { name } }],
             },
           },
         ],
       },
     ],
-  };
-  const receive = () =>
+  });
+  const receive = (msg) =>
     post("whatsapp", msg, {
-      "x-hub-signature-256":
-        "sha256=" +
-        createHmac("sha256", secret).update(JSON.stringify(msg)).digest("hex"),
+      "x-hub-signature-256": "sha256=" + createHmac("sha256", secret).update(JSON.stringify(msg)).digest("hex"),
     });
-  assert.equal((await post("whatsapp", msg)).status, 403);
-  assert.equal((await receive()).status, 200);
-  assert.equal((await receive()).status, 200);
-  console.log("OK acces privat, trafic, semnătură");
-  browser = await chromium.launch({
-    channel: process.env.BROWSER_CHANNEL || "msedge",
-    headless: true,
-  });
-  const page = await browser.newPage({
-    viewport: { width: 1360, height: 840 },
-  });
-  page.setDefaultTimeout(7500);
-  page.on("pageerror", (err) => console.error(err.message));
-  const cdp = await page.context().newCDPSession(page);
+  const m1 = message("demo-1", "Cerere de test 23.5R25");
+  assert.equal((await post("whatsapp", m1)).status, 403, "fără semnătură");
+  assert.equal((await receive(m1)).status, 200);
+  assert.equal((await receive(m1)).status, 200, "duplicat acceptat, dar ignorat");
+  const verify = createHmac("sha256", secret).update("marcelo-webhook-verify").digest("base64url").slice(0, 40);
+  const hub = (t) =>
+    fetch(origin + "/api/whatsapp?hub.mode=subscribe&hub.verify_token=" + t + "&hub.challenge=4242");
+  assert.equal((await hub("gresit")).status, 403);
+  assert.equal(await (await hub("mt-" + verify)).text(), "4242");
+  ok("webhook: semnătură HMAC, deduplicare, token de verificare derivat");
+
+  // --- browser cu passkey virtual ---
+  browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || "msedge", headless: true });
+  const context = await browser.newContext({ viewport: { width: 1360, height: 860 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(8000);
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  const cdp = await context.newCDPSession(page);
   await cdp.send("WebAuthn.enable");
   await cdp.send("WebAuthn.addVirtualAuthenticator", {
     options: {
@@ -132,62 +127,158 @@ try {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action, ...params }),
         });
-        return [r.status, await r.json()];
+        return [r.status, await r.json().catch(() => ({}))];
       },
       { action, params },
     );
+  const shot = async (name) => shots && page.screenshot({ path: `${shots}/${name}.png`, fullPage: false });
+
   await page.goto(origin + "/admin");
-  await btn("Prima activare").click();
-  await page.locator("input").fill(code);
-  await btn("Înregistrează cheia").click();
-  await page.getByText("Client Test").first().waitFor();
-  const [, data] = await api("overview");
-  assert.equal(data.contacts.length, 1);
-  assert.equal(data.received, 1);
-  assert.equal(data.traffic.length, 1);
-  const cookie = (await page.context().cookies()).find(
-    (c) => c.name === "mt-session",
-  );
-  assert.ok(cookie?.httpOnly && cookie.sameSite === "Strict");
-  if (process.env.ADMIN_SCREENSHOT) {
-    await page.locator(".mtBrand img").evaluate((img) => img.decode());
-    await page.screenshot({ path: ".next/desk.png" });
+  await btn("Prima activare sau dispozitiv pierdut").click();
+  await page.getByLabel("Cod de activare").fill(code);
+  await btn("Activează pe acest dispozitiv").click();
+  await page.getByRole("heading", { name: "Acasă" }).waitFor();
+  const cookie = (await context.cookies()).find((c) => c.name === "mt-session");
+  assert.ok(cookie?.httpOnly && cookie.sameSite === "Strict", "cookie de sesiune securizat");
+  assert.equal((await post("admin", { action: "begin", code })).status, 401, "codul din Vercel nu mai merge după prima cheie");
+  ok("activare cu passkey, cookie HttpOnly + SameSite=Strict");
+  await page.getByText("De răspuns").first().waitFor();
+  await page.getByRole("button", { name: /Client Test/ }).first().waitFor();
+  await shot("1-acasa");
+
+  // --- sincronizare incrementală ---
+  const [, full] = await api("sync", { since: 0 });
+  assert.equal(full.full, true);
+  assert.equal(full.contacts.length, 1);
+  const [, delta] = await api("sync", { since: full.at + 10000 });
+  assert.equal(delta.full, false);
+  assert.equal(delta.contacts.length + delta.orders.length, 0, "nimic nou = nimic trimis");
+  ok("sincronizare completă și incrementală");
+
+  // --- conversație ---
+  await page.getByRole("button", { name: /Client Test/ }).first().click();
+  await page.locator(".mtChat").getByText("Cerere de test 23.5R25").waitFor();
+  assert.equal(await page.locator(".mtChat .mtMsg").count(), 1, "mesajul duplicat apare o singură dată");
+  await page.getByText("WhatsApp nu este conectat la panou încă.").waitFor();
+  await shot("2-conversatie");
+
+  // --- fișa clientului: nume propriu, păstrat la mesaje noi ---
+  await page.getByRole("button", { name: "Fișa clientului" }).click();
+  await page.getByLabel("Nume", { exact: true }).fill("Ion Popescu");
+  await page.getByLabel("Localitate").fill("Abrud");
+  await page.getByLabel("Etichete").fill("fermier, revenire");
+  await btn("Salvează modificările").click();
+  await page.getByText("Fișă salvată").waitFor();
+  assert.equal((await receive(message("demo-2", "Mai aveți pe stoc?", "Alt Nume Profil"))).status, 200);
+  const [, after] = await api("sync", { since: 0 });
+  const ion = after.contacts.find((c) => c.phone === "40700000000");
+  assert.equal(ion.name, "Ion Popescu", "numele ales în panou rămâne");
+  assert.equal(ion.profile, "Alt Nume Profil");
+  assert.equal(ion.waiting, 1);
+  ok("fișă client: nume propriu păstrat, profil WhatsApp separat");
+
+  // --- două comenzi pentru același client ---
+  for (const title of ["2 × 23.5R25 L3 second hand", "Reșapare 315/80R22.5"]) {
+    await btn("Comandă nouă").click();
+    await page.getByLabel("Ce comandă").fill(title);
+    await page.getByLabel("Bucăți").fill("2");
+    await page.getByLabel("Valoare (lei)").fill(title.startsWith("2") ? "9800" : "1400");
+    await btn("Salvează").click();
+    await page.getByText("Comandă creată").first().waitFor();
+    await page.locator(".mtSheet").waitFor({ state: "detached" });
   }
-  await page.getByText("Client Test").first().click();
-  await page.locator(".mtChat").getByText("Cerere de test").waitFor();
-  await page.getByLabel("Notițe interne").fill("Test 23.5R25");
-  await btn("Marchează livrat").click();
-  await page.getByText("Salvat ✓").waitFor();
-  await receive();
-  assert.equal((await api("overview"))[1].contacts[0].stage, "Livrat");
+  await page.getByText("Comenzi · 2").waitFor();
+  ok("comenzi multiple pe același client");
+
+  // --- client adăugat manual + căutare după 07… ---
+  await page.goto(origin + "/admin#clienti/nou");
+  await page.getByLabel("Nume", { exact: true }).fill("Ferma Dobrogea SRL");
+  await page.getByLabel("Telefon").fill("0722 111 222");
+  await btn("Adaugă clientul").click();
+  await page.getByText("Client adăugat").waitFor();
+  await page.goto(origin + "/admin#clienti");
+  await page.getByLabel("Caută clienți").fill("0722111");
+  await page.getByRole("button", { name: /Ferma Dobrogea/ }).waitFor();
+  assert.equal(await page.locator(".mtList .mtRow").count(), 1);
+  await page.getByLabel("Caută clienți").fill("abrud");
+  await page.getByRole("button", { name: /Ion Popescu/ }).waitFor();
+  const [dup] = await api("contact.save", { phone: "40722111222", name: "x", create: true });
+  assert.equal(dup, 409, "număr deja existent");
+  ok("client manual, normalizare 07… → 407…, căutare fără diacritice");
+
+  // --- tablă comenzi, avansare etape, istoric ---
+  await page.goto(origin + "/admin#comenzi");
+  await page.locator(".mtCol").first().getByText("2 × 23.5R25 L3 second hand").waitFor();
+  const card = page.locator(".mtOrder", { hasText: "2 × 23.5R25" });
+  await card.getByRole("button", { name: /Ofertat/ }).click();
+  await page.getByText("Etapă actualizată").waitFor();
+  await page.locator(".mtCol").nth(1).getByText("2 × 23.5R25").waitFor();
+  await shot("3-comenzi");
+  await card.locator(".mtOrderMain").click();
+  await page.getByRole("dialog", { name: "Comandă" }).getByText("Istoric").waitFor();
+  await page.getByRole("dialog").getByRole("button", { name: "Livrat", exact: true }).click();
+  await btn("Salvează").click();
+  await page.getByText("Comandă salvată").waitFor();
+  const [, orders] = await api("sync", { since: 0 });
+  const done = orders.orders.find((o) => o.title.startsWith("2 ×"));
+  assert.equal(done.stage, "Livrat");
+  assert.deepEqual(done.history.map((h) => h.stage), ["Nou", "Ofertat", "Livrat"]);
+  ok("tablă pe etape, avansare rapidă, istoric");
+
+  // --- statistici și setări ---
+  await page.goto(origin + "/admin#statistici");
+  await page.getByText("Afișări pe zi").waitFor();
+  await page.getByText("Comenzi după etapă").waitFor();
+  await shot("4-statistici");
+  await page.goto(origin + "/admin#setari");
+  await page.getByText("Webhook-ul în Meta").waitFor();
+  await page.getByText(origin + "/api/whatsapp").waitFor();
+  await page.locator(".mtDevices li").first().waitFor();
+  await shot("5-setari");
+  const [, devs] = await api("devices");
+  assert.equal(devs.devices.length, 1);
+  assert.equal(devs.devices[0].current, true);
+  ok("statistici, ghid WhatsApp, dispozitive");
+
+  // --- telefon: fără scroll orizontal, meniu jos, panouri pe rând ---
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.ok(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  );
-  await btn("Ieșire").click();
-  await btn("Intră cu passkey").waitFor();
+  for (const view of ["acasa", "mesaje", "clienti", "comenzi", "statistici", "setari", "mesaje/40700000000", "clienti/40700000000"]) {
+    await page.goto(origin + "/admin#" + view);
+    await page.locator(".mtSide nav").waitFor();
+    await page.waitForTimeout(250);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(wide <= 0, "scroll orizontal pe telefon în " + view + ": " + wide + "px");
+    if (view === "mesaje/40700000000") await shot("6-telefon-conversatie");
+    if (view === "acasa") await shot("6-telefon-acasa");
+    if (view === "comenzi") await shot("6-telefon-comenzi");
+  }
+  assert.ok(await page.locator(".mtSide").evaluate((n) => getComputedStyle(n).position === "fixed"));
+  ok("telefon: meniu jos, fără depășiri pe 8 ecrane");
+  await page.setViewportSize({ width: 1360, height: 860 });
+
+  // --- ștergere definitivă ---
+  const [del] = await api("contact.delete", { phone: "40722111222" });
+  assert.equal(del, 200);
+  const [, gone] = await api("sync", { since: 0 });
+  assert.ok(!gone.contacts.some((c) => c.phone === "40722111222"));
+  ok("ștergere definitivă client");
+
+  // --- ieșire și reconectare; apoi ieșire de pe toate dispozitivele ---
+  await page.goto(origin + "/admin#setari");
+  await page.getByRole("button", { name: "Ieșire de pe acest dispozitiv" }).click();
+  await btn("Intră în panou").waitFor();
+  await btn("Intră în panou").click();
+  await page.getByRole("heading", { name: "Setări" }).waitFor();
+  const old = (await context.cookies()).find((c) => c.name === "mt-session");
+  assert.equal((await api("logoutAll"))[0], 200);
   assert.equal(
-    (
-      await post(
-        "admin",
-        { action: "overview" },
-        { cookie: "mt-session=" + cookie.value },
-      )
-    ).status,
+    (await post("admin", { action: "sync" }, { cookie: "mt-session=" + old.value })).status,
     401,
+    "sesiunea veche e revocată",
   );
-  await btn("Intră cu passkey").click();
-  await page
-    .getByText("Toate conversațiile sunt la zi.")
-    .or(btn("Configurare WhatsApp"))
-    .first()
-    .waitFor();
-  assert.equal((await api("overview"))[1].contacts[0].note, "Test 23.5R25");
-  console.log(
-    "OK passkey, mesaje, deduplicare, livrare, mobil, revocare și reconectare",
-  );
+  ok("ieșire, reconectare cu passkey, revocare globală");
+  assert.deepEqual(errors, [], "erori JavaScript în pagină");
+  console.log("TOATE VERIFICĂRILE AU TRECUT");
 } finally {
   await browser?.close();
   if (server.exitCode === null) {
