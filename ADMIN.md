@@ -1,38 +1,103 @@
 # Administrarea Marcelo Tyres
 
-Panoul este la `/admin`. Pagina de intrare este publică și exclusă din sitemap. Datele sunt disponibile numai cu o sesiune validă. Configurația inițială permite un singur proprietar cu o cheie de acces. Nu trimite coduri, tokenuri sau capturi cu conversații în chat.
+Panoul e la `/admin` pe domeniul firmei. E un mic CRM:
 
-## 1. Probă locală
+- **Conversații:** mesajele WhatsApp ale clienților și răspunsurile date din panou.
+- **Clienți:** fișe cu notițe și etichete. Clienții se pot adăuga și manual, pentru cei care sună.
+- **Comenzi:** oricâte per client, pe etape (Nou → Ofertat → Confirmat → În livrare → Livrat / Anulat), cu istoric și dată de livrare.
+- **Statistici:** vizite, clickuri pe WhatsApp și telefon, comenzi.
 
-Rulează `npm run admin:local` cu Java 21+ și Node 24. La prima rulare pe un proiect fără .env.local, comanda pregătește configurarea și afișează un cod privat. Deschide http://localhost:3000/admin, alege „Prima activare” și confirmă cu Windows Hello. Dacă .env.local exista deja fără setări de administrare, rulează întâi `node scripts/admin-setup.mjs --local`. Oprește cu Ctrl+C pentru export local. Testele folosesc o bază demo separată. Rulează `npm run build` urmat de `npm run test:admin` cu Edge.
+Intrarea se face fără parolă, cu passkey: amprenta, fața sau PIN-ul dispozitivului. Pagina nu apare în Google.
 
-## 2. Activarea pe domeniul final
+## Ce face proprietarul (o singură dată)
 
-1. [Firestore Marcelo Tyres SRL](https://console.firebase.google.com/project/marcelo-tyres-srl/firestore) este deja creat în Frankfurt pe Spark. Păstrează regulile private. Aplicația creează documentele automat. Nu este necesară înregistrarea unei aplicații web Firebase.
-2. În Vercel, exclusiv Production, setează ADMIN_ORIGIN la domeniul HTTPS fără slash final și FIREBASE_SERVICE_ACCOUNT cu JSON-ul compact al unui cont dedicat proiectului cu rol Cloud Datastore User. Folosește o variabilă sensibilă, exclusiv server. Nu copia cheia în chat, în repo sau în NEXT_PUBLIC. Nu configura FIRESTORE_EMULATOR_HOST în Vercel.
-3. Rulează `node scripts/admin-setup.mjs`, setează doar ADMIN_SETUP_HASH în Production, păstrează codul privat. După publicarea autorizată activează cheia la /admin pe domeniul final, verifică reconectarea, apoi elimină hash-ul și reconstruiește. Cheia localhost este separată. Pentru revocarea sesiunilor elimină documentele din tokens prin consola autorizată. Păstrează MFA pe conturile de administrare și urmărește cota de citiri în Firebase.
+### 1. Baza de date: legătura Vercel → Firestore, fără cheie
 
-## 3. Conectarea WhatsApp Business
+Proiectul Firebase `marcelo-tyres-srl` există deja (Firestore în Frankfurt, plan gratuit Spark, reguli care blochează tot accesul direct).
 
-1. În [Meta for Developers](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview/) configurează WhatsApp Business Platform pentru **0728 290 270**. Confirmă eligibilitatea numărului existent și posibilitatea folosirii simultane a aplicației mobile înainte de migrare. Nu șterge contul de pe telefon pentru a face o probă.
-2. Adaugă în Production secretele de mai jos, apoi reconstruiește aplicația. Folosește un token dedicat firmei cu acces la cont și număr, cu permisiunile whatsapp_business_management și whatsapp_business_messaging.
+```
+npm run firebase:login                                     # te autentifici o dată cu contul Google al proiectului
+npm run google:configurare -- --echipa <slug-vercel>       # arată ce se creează, nu schimbă nimic
+npm run google:configurare -- --echipa <slug-vercel> --aplica
+```
 
-| Variabilă | Valoare |
+`<slug-vercel>` e partea din adresa `vercel.com/<slug>` a echipei care deține proiectul `marcelo-tyres`.
+
+Scriptul creează un cont de serviciu **fără cheie**. Contul are un singur rol, Cloud Datastore User, și poate fi folosit **doar** de funcțiile proiectului Vercel `marcelo-tyres`, în mediul Production. Totul e gratuit.
+
+La final scriptul afișează două valori. Pune-le în Vercel → Settings → Environment Variables, doar la Production:
+
+| Variabilă | De unde |
 |---|---|
-| WA_TOKEN | Tokenul Meta pentru server |
-| WA_WABA_ID | ID-ul contului WhatsApp Business |
-| WA_PHONE_ID | ID-ul numărului în Meta, diferit de numărul de telefon |
-| WA_VERSION | Versiunea Graph API suportată, în format vNN.N |
-| WA_APP_SECRET | Secretul aplicației Meta |
-| WA_VERIFY_TOKEN | Șir aleatoriu privat de minimum 32 de octeți, identic în Meta și Vercel |
+| `ADMIN_ORIGIN` | `https://domeniul.ro`, fără slash la final |
+| `GCP_WORKLOAD_PROVIDER` | afișată de script |
+| `GCP_SERVICE_ACCOUNT` | afișată de script |
 
-3. În Meta configurează webhook-ul pentru WhatsApp Business Account folosind adresa afișată în tabul WhatsApp, `https://domeniul.ro/api/whatsapp`, și WA_VERIFY_TOKEN. Abonează câmpul `messages`. Asigură-te că URL-ul primește cereri Meta fără interstiții de autentificare Vercel. Aplicația verifică semnătura HMAC a notificărilor.
-4. În panou → WhatsApp apasă „Conectează numărul”. Panoul verifică asocierea numărului firmei cu acel cont și [abonează aplicația](https://www.postman.com/meta/whatsapp-business-platform/request/c1ai24q/subscribe-to-your-waba). Verifică recepția de pe un al doilea telefon, răspunde din panou și confirmă pe telefon că mesajul a sosit.
-5. Panoul preia mesajele noi ale numărului conectat, inclusiv cele inițiate în afara site-ului. Nu importă automat conversațiile vechi și nu atribuie persoane vizitatorilor anonimi. Afișează ultimele 100 de mesaje din fiecare conversație. Răspunsurile sunt text liber, în cele 24 h după mesajul clientului. Atașamentele apar ca tip de mesaj. Nu sunt implementate șabloane, descărcări media sau sincronizarea răspunsurilor date de pe telefon.
+În Vercel → Settings → Security, opțiunea „Secure backend access with OIDC federation” trebuie să fie Enabled, cu Issuer Mode = Team. Apoi apasă Redeploy.
 
-## 4. Utilizare și protecția datelor
+Varianta de rezervă, nerecomandată: `FIREBASE_SERVICE_ACCOUNT`, cu JSON-ul unei chei de cont de serviciu, marcat ca Sensitive. Când ambele variante sunt setate, OIDC are prioritate.
 
-- În „Conversații” caută după nume, telefon sau notițe. Notează dimensiunea, cantitatea și detaliile utile. Apasă „Salvează”. Notițele rămân interne. Verifică identitatea și adresa înaintea livrării, fiindcă numele de profil este declarat de expeditor.
-- „Livrări” urmărește o comandă curentă pe număr. Marcarea livrării nu trimite un mesaj. Un mesaj ulterior redeschide fișa ca „Nou” și păstrează notițele. Indicatorul de livrări numără fișele aflate acum în etapa Livrat. Panoul se actualizează la 20 de secunde.
-- Traficul numără evenimente, inclusiv vizite repetate. Aceste contoare pot conține trafic automat. Nu folosesc cookie-uri de analiză și nu salvează adrese IP. Furnizorii de infrastructură pot păstra propriile jurnale. Nu înregistra secrete în notițe.
-- Înainte de folosirea cu clienți reali stabilește perioada de păstrare și procedura de ștergere pentru mesaje, contacte, jurnalul de operațiuni și copii. Datele persistă până la ștergere. Completează informarea de confidențialitate cu furnizorii, scopurile, drepturile și datele de contact ale firmei. Configurează limite suplimentare de trafic la Vercel pentru API-urile de autentificare și statistici. Verifică facturarea Meta, accesul, restaurarea din backup și expirarea tokenurilor.
+### 2. Prima intrare în panou
+
+```
+npm run admin:cod
+```
+
+Comanda afișează un cod valabil 30 de minute, de o singură folosință. Nu e nevoie de redeploy.
+
+1. Deschide `https://domeniul.ro/admin` și alege „Prima activare sau dispozitiv pierdut”.
+2. Lipește codul și confirmă cu amprenta, fața sau PIN-ul.
+3. Din **Setări → Dispozitive cu acces → Adaugă un dispozitiv**, adaugă și telefonul. Pe computer alegi „Folosește un telefon” și scanezi codul QR.
+
+Dacă pierzi toate dispozitivele, rulezi `npm run admin:cod` din nou: același cod servește și la recuperare.
+
+Varianta fără CLI: generezi codul cu `node scripts/admin-setup.mjs`, pui `ADMIN_SETUP_HASH` în Vercel și faci redeploy. Merge doar cât nu există nicio cheie. După activare, șterge variabila.
+
+### 3. WhatsApp Business
+
+Panoul are în **Setări → WhatsApp Business** un ghid pas cu pas, cu verificări live. Pe scurt:
+
+1. Creează în [Meta for Developers](https://developers.facebook.com/apps) o aplicație de tip Business, cu produsul WhatsApp. Adaugă numărul **0728 290 270**.
+   - Înainte, verifică dacă numărul poate rămâne și în aplicația WhatsApp Business de pe telefon (modul „coexistence”).
+   - Nu șterge contul de pe telefon ca să faci probe.
+2. Pune în Vercel, doar la Production și marcate Sensitive: `WA_TOKEN` (token permanent de System User), `WA_APP_SECRET`, `WA_PHONE_ID`, `WA_WABA_ID`.
+   - `WA_VERSION` e opțional (implicit `v24.0`).
+   - `WA_VERIFY_TOKEN` e opțional: panoul îl generează și îl afișează.
+   - Apoi fă Redeploy.
+3. În Meta → WhatsApp → Configurare → Webhook, lipește Callback URL și Verify token copiate din panou. Abonează câmpul `messages`.
+4. În panou apasă „Verifică și conectează”. Panoul confirmă tokenul și numărul, apoi abonează aplicația.
+5. Proba finală: de pe alt telefon, trimite un mesaj. Răspunde din panou și verifică pe telefon că a sosit.
+
+Limite impuse de Meta:
+- Din panou poți răspunde liber doar în 24 h de la ultimul mesaj al clientului. După aceea, butonul deschide WhatsApp pe telefon.
+- Conversațiile vechi nu se importă.
+- Șabloanele (mesajele inițiate de firmă, posibil taxate) nu sunt folosite.
+
+## Consum (plan gratuit Spark: 50.000 citiri și 20.000 scrieri pe zi)
+
+- **Panoul deschis:** prima încărcare citește o dată toți clienții și comenzile. Apoi, la 15 secunde, citește doar ce s-a schimbat (2 citiri dacă nu e nimic nou) și numai cât fila e vizibilă. Resincronizarea completă se face o dată la 30 de minute.
+- **Sesiunea** e un cookie semnat: nu costă citiri la fiecare cerere. Documentul cu chei e citit cel mult o dată pe minut.
+- **Statisticile** se încarcă doar pe pagina lor (≤ 30 de citiri, cache 5 minute).
+- **Un mesaj primit** costă 2 citiri și 2 scrieri.
+- **Site-ul public:** o vizită pe o pagină înseamnă 1 scriere și 0 citiri, numărată o singură dată per vizită.
+
+Exemplu realist: panoul deschis 10 h pe zi, cu 300 de clienți și 500 de comenzi, înseamnă sub 10.000 de citiri pe zi.
+
+## Securitate și date
+
+- **Acces direct:** regulile Firestore interzic orice acces din browser. Doar serverul (funcțiile Vercel) citește și scrie.
+- **Sesiuni:** cookie `__Host-` HttpOnly, SameSite=Strict, semnat HMAC, valabil 12 h și prelungit cât lucrezi.
+- **Revocare:** „Ieși de pe toate dispozitivele” invalidează imediat toate sesiunile. Eliminarea unui dispozitiv îi taie accesul.
+- **Cereri și webhook:** fiecare cerere din panou e verificată după `Origin`. Webhook-ul Meta e acceptat doar cu semnătura HMAC a aplicației.
+- **Ștergere:** „Ștergere definitivă” din fișa clientului șterge mesajele, comenzile și fișa (dreptul de ștergere).
+- **Statistici:** fără cookie-uri și fără salvarea adreselor IP.
+
+Înainte de lucrul cu clienți reali:
+- stabilește cât timp păstrezi datele;
+- completează informarea de confidențialitate a site-ului (Meta și Google ca furnizori, scopuri, drepturi, contact);
+- păstrează autentificarea în doi pași pe conturile Google, Meta și Vercel.
+
+## Probă locală
+
+- `npm run admin:local`: emulator Firestore plus `next dev`, pe http://localhost:3000/admin, cu date de probă separate.
+- `npm run build && npm run test:admin`: testul complet în Edge, cu passkey virtual. Acoperă CRM-ul, sincronizarea, afișarea pe telefon, revocarea și recuperarea.
