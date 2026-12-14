@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageSeo } from "@/lib/metadata";
 import Preloader from "@/components/Preloader";
 import HeroIntro from "@/components/HeroIntro";
 import Reels from "@/components/Reels";
@@ -9,7 +9,8 @@ import Faq from "@/components/Faq";
 import Trust from "@/components/Trust";
 import { Locations, Marquee, Range, Retread, Services, Stock, Why } from "@/components/Sections";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata = pageSeo("/", "Anvelope OTR, agricole și reșapare camion | Marcelo Tyres",
+  "Marcelo Tyres oferă anvelope OTR și agricole, reșapare pentru camion și service pe teren. Contactează echipa din Techirghiol sau Abrud pentru livrare și montaj.");
 
 export default function Home() {
   return (

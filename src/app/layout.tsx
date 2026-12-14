@@ -14,14 +14,9 @@ const sans = Archivo({
   display: "swap",
 });
 
-const title = "Marcelo Tyres SRL | Anvelope OTR, agricole și reșapare camion";
-const description =
-  "Marcelo Tyres SRL: anvelope OTR și agricole (noi și second hand), reșapare anvelope camion în toate dimensiunile, reșapare și service anvelope OTR, reparații, livrare și montaj. Techirghiol (CT) și Abrud (AB). Tel. 0728 290 270.";
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: title, template: `%s | ${SITE_NAME}` },
-  description,
+  title: SITE_NAME,
   applicationName: SITE_NAME,
   authors: [{ name: SITE_NAME }],
   creator: SITE_NAME,
@@ -29,16 +24,6 @@ export const metadata: Metadata = {
   category: "Anvelope și service auto",
   formatDetection: { telephone: true, address: true },
   robots: { index: Boolean(canonicalOrigin), follow: Boolean(canonicalOrigin) },
-  openGraph: {
-    type: "website",
-    locale: "ro_RO",
-    siteName: SITE_NAME,
-    title,
-    description:
-      "Vânzare anvelope OTR și agricole, reșapare camion în toate dimensiunile, service OTR, livrare și montaj.",
-    images: [{ url: "/img/og.jpg", width: 1200, height: 630, alt: "Marcelo Tyres SRL, anvelope OTR, agricole și reșapare camion" }],
-  },
-  twitter: { card: "summary_large_image", title, description, images: ["/img/og.jpg"] },
 };
 
 export const viewport: Viewport = {
@@ -59,7 +44,7 @@ const SERVICES_OFFERED = [
   "Livrare și montaj anvelope",
 ];
 const place = (l: (typeof LOCATIONS)[number], region: string, id: string) => ({
-  "@type": "TireShop",
+  "@type": "AutoRepair",
   "@id": `${abs("/")}#${id}`,
   name: `${SITE_NAME}, ${l.tag.toLowerCase()} ${l.city}`,
   parentOrganization: { "@id": ORG },
@@ -74,7 +59,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": ["Organization", "TireShop"],
+      "@type": "Organization",
       "@id": ORG,
       name: SITE_NAME,
       legalName: "MARCELO TYRES SRL",

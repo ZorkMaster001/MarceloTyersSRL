@@ -18,8 +18,8 @@ ${LOCATIONS.map((l) => `- ${l.tag}: ${l.street}, ${l.city}, ${l.county}`).join("
 - Zonă deservită: toată România (livrare și montaj la locul de muncă: carieră, șantier, fermă, parc auto)
 - Site: ${abs("/")}
 
-## Pagini
-- [Prima pagină](${abs("/")}): prezentare generală, servicii, gama de anvelope, întrebări frecvente
+## Servicii, firmă și locații
+- [Prima pagină](${abs("/")}): anvelope OTR și agricole, reșapare camion și intervenții pe teren
 ${pages}
 
 ## Întrebări frecvente

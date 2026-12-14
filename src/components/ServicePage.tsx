@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import { pageSeo } from "@/lib/metadata";
+import Link from "next/link";
 import Image from "next/image";
 import Footer from "./Footer";
 import ContactFab from "./ContactFab";
@@ -10,10 +11,10 @@ import JsonLd from "./JsonLd";
 import { PhoneIcon, WaIcon } from "./Icons";
 import { Marquee } from "./Sections";
 import { PAGES, type PageData, type Slug } from "@/lib/pages";
-import { PHONE, PHONE_SHORT, SITE_NAME, abs, waLink } from "@/lib/site";
+import { PHONE, PHONE_SHORT, abs, waLink } from "@/lib/site";
 
 // fundalul hero-ului pentru fiecare pagină (poze reale unde avem)
-const HERO: Partial<Record<Slug, string>> = {
+const HERO: Record<Slug, string> = {
   "anvelope-otr-agricole": "/img/otr-stoc.webp",
   "anvelope-otr-second-hand": "/img/otr-second-hand.webp",
   "resapare-anvelope-camion": "/img/resapare-camion.webp",
@@ -24,15 +25,29 @@ const HERO: Partial<Record<Slug, string>> = {
   contact: "/img/brand/loading-bg.webp",
 };
 
-export function pageMetadata(slug: Slug): Metadata {
+const HERO_ALT: Record<Slug, string> = {
+  "anvelope-otr-agricole": "Anvelope pentru utilaje în curtea atelierului",
+  "anvelope-otr-second-hand": "Anvelope OTR second hand din stoc",
+  "resapare-anvelope-camion": "Anvelopă de camion reșapată",
+  "reparatii-anvelope": "Reparație la o anvelopă de utilaj",
+  "service-anvelope-otr": "Utilaj echipat cu anvelope OTR",
+  "despre-noi": "Diplomele obținute de Marcelo Tyres",
+  "servicii": "Anvelope grele pentru utilaje",
+  "contact": "Anvelope pentru utilaje grele"
+};
+
+
+const related: Partial<Record<Slug, Slug[]>> = {
+  "anvelope-otr-agricole": ["anvelope-otr-second-hand", "service-anvelope-otr"],
+  "anvelope-otr-second-hand": ["anvelope-otr-agricole", "service-anvelope-otr"],
+  "resapare-anvelope-camion": ["reparatii-anvelope", "service-anvelope-otr"],
+  "reparatii-anvelope": ["resapare-anvelope-camion", "service-anvelope-otr"],
+  "service-anvelope-otr": ["reparatii-anvelope", "anvelope-otr-agricole"],
+};
+
+export function pageMetadata(slug: Slug) {
   const p = PAGES[slug];
-  const url = `/${p.slug}`;
-  return {
-    title: p.title,
-    description: p.description,
-    alternates: { canonical: url },
-    openGraph: { type: "website", locale: "ro_RO", url, siteName: SITE_NAME, title: `${p.title} | ${SITE_NAME}`, description: p.description, images: [{ url: "/img/og.jpg", width: 1200, height: 630 }] },
-  };
+  return pageSeo("/" + slug, p.title, p.description);
 }
 
 /* Pagină de serviciu: antet (breadcrumb, H1, text), conținut, secțiunile primite,
@@ -54,7 +69,7 @@ export default function ServicePage({ slug, children }: { slug: Slug; children?:
       "@type": "WebPage",
       "@id": `${url}#pagina`,
       url,
-      name: `${p.title} | ${SITE_NAME}`,
+      name: p.title,
       description: p.description,
       inLanguage: "ro-RO",
       isPartOf: { "@id": `${abs("/")}#website` },
@@ -82,7 +97,7 @@ export default function ServicePage({ slug, children }: { slug: Slug; children?:
       <main id="continut" className="page-in">
         {/* hero ca pe prima pagină: poză pe tot ecranul, titlu mare, intrare animată */}
         <section className="relative isolate flex min-h-[82svh] items-end overflow-hidden bg-ink pt-28 pb-[clamp(48px,7vw,96px)] lg:min-h-[88svh]">
-          <Image src={HERO[slug] ?? "/img/brand/hero.webp"} alt="" fill preload sizes="100vw" className="hero-zoom -z-20 object-cover" />
+          <Image src={HERO[slug]} alt={HERO_ALT[slug]} fill preload sizes="100vw" className="hero-zoom -z-20 object-cover" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(15,17,19,.92)_0%,rgba(15,17,19,.7)_42%,rgba(15,17,19,.2)_100%),linear-gradient(180deg,rgba(15,17,19,.55)_0%,transparent_30%,transparent_60%,var(--color-ink)_100%)]" />
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1 bg-gradient-to-r from-brand-red via-accent to-transparent opacity-80" />
           <div className="wrap">
@@ -121,6 +136,13 @@ export default function ServicePage({ slug, children }: { slug: Slug; children?:
           </section>
         )}
 
+        {related[slug] && (
+          <nav aria-label="Servicii conexe" className="wrap flex flex-wrap gap-6 py-6">
+            {related[slug].map((other) => (
+              <Link key={other} href={"/" + other} className="underline">{PAGES[other].title}</Link>
+            ))}
+          </nav>
+        )}
         {children}
         <Faq items={p.faq} />
         <Offer />

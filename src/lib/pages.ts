@@ -7,7 +7,7 @@ export type PageData = {
   slug: string;
   lastModified: string;
   crumb: string;
-  title: string; // <title> (se adaugă automat „| Marcelo Tyres SRL”)
+  title: string;
   description: string;
   kicker: string;
   h1: string;
@@ -50,9 +50,9 @@ export const PAGES = {
     slug: "anvelope-otr-agricole",
     lastModified: "2026-12-14",
     crumb: "Anvelope OTR și agricole",
-    title: "Anvelope OTR și agricole, noi și second hand",
+    title: "Anvelope OTR și agricole pentru utilaje",
     description:
-      "Anvelope OTR pentru încărcătoare frontale, dumpere și buldoexcavatoare și anvelope agricole pentru tractoare. Noi și second hand verificate, cu livrare și montaj în toată țara.",
+      "Alege anvelope OTR pentru încărcătoare și dumpere sau anvelope agricole pentru tractoare. Livrăm și montăm anvelope noi și second hand în țară.",
     kicker: "Anvelope",
     h1: "Anvelope OTR și agricole, noi și second hand",
     lead: "Anvelope pentru utilajele care lucrează în carieră, pe șantier și pe câmp. Îți recomandăm varianta potrivită pentru utilaj și buget: nouă, second hand sau reșapată.",
@@ -96,9 +96,9 @@ export const PAGES = {
     slug: "anvelope-otr-second-hand",
     lastModified: "2026-12-14",
     crumb: "Anvelope OTR second hand",
-    title: "Anvelope OTR second hand verificate, pe stoc",
+    title: "Anvelope OTR second hand verificate",
     description:
-      "Anvelope OTR și agricole second hand pe stoc, verificate înainte de vânzare: pentru încărcătoare frontale, dumpere și tractoare. Întreabă de dimensiune, livrăm în toată țara.",
+      "Cauți anvelope OTR second hand pentru încărcător, dumper sau tractor? Verificăm anvelopele înainte de vânzare. Cere stocul pe dimensiunea utilajului tău.",
     kicker: "Stoc OTR",
     h1: "Anvelope OTR second hand, verificate și gata de montaj",
     lead: "Avem permanent pe stoc anvelope OTR și agricole second hand. Stocul se schimbă des: spune-ne dimensiunea și îți confirmăm disponibilitatea.",
@@ -139,9 +139,9 @@ export const PAGES = {
     slug: "resapare-anvelope-camion",
     lastModified: "2026-12-14",
     crumb: "Reșapare anvelope",
-    title: "Reșapare anvelope camion în toate dimensiunile și reșapare OTR",
+    title: "Reșapare anvelope camion și OTR",
     description:
-      "Reșapare anvelope de camion în toate dimensiunile și reșapare anvelope OTR. Carcasă verificată, bandă de rulare nouă, cost mult sub o anvelopă nouă. Techirghiol și Abrud.",
+      "Reșapăm anvelope de camion în toate dimensiunile și anvelope OTR. Află cum verificăm carcasa și aplicăm banda de rulare. Cere o evaluare pentru flota ta.",
     kicker: "Reșapare",
     h1: "Reșapare anvelope camion și OTR",
     lead: "Reșaparea refolosește carcasa sănătoasă și îi aplică o bandă de rulare nouă: o anvelopă pregătită de drum sau de carieră, la o fracțiune din prețul uneia noi.",
@@ -184,7 +184,7 @@ export const PAGES = {
     crumb: "Reparații anvelope",
     title: "Reparații anvelope OTR, agricole și camion",
     description:
-      "Reparații profesionale pentru anvelope OTR, agricole și de camion: tăieturi, înțepături și flancuri afectate. În atelier sau direct la utilaj. Techirghiol și Abrud.",
+      "Reparăm anvelope OTR, agricole și de camion cu tăieturi, înțepături sau flancuri afectate. Cere o evaluare în atelier sau o intervenție direct la utilaj.",
     kicker: "Reparații",
     h1: "Reparații anvelope OTR, agricole și camion",
     lead: "Tăieturi, înțepături și flancuri afectate, reparate profesional și verificate. Reparăm ce se poate repara, ca utilajul să revină repede la lucru.",
@@ -225,9 +225,9 @@ export const PAGES = {
     slug: "service-anvelope-otr",
     lastModified: "2026-12-14",
     crumb: "Service pe teren",
-    title: "Service anvelope OTR pe teren: carieră, șantier, fermă",
+    title: "Service anvelope OTR pe teren",
     description:
-      "Service anvelope OTR la locul de muncă: demontare, montare, reparații și livrare cu transport propriu, în carieră, pe șantier sau la fermă. În toată țara.",
+      "Solicită service pentru anvelope OTR direct în carieră, pe șantier sau la fermă. Echipa Marcelo Tyres asigură demontare, montaj și livrare în toată țara.",
     kicker: "Pe teren",
     h1: "Service anvelope OTR direct la utilaj",
     lead: "Un utilaj oprit costă. Venim noi la el: livrare, montaj și intervenții direct în carieră, pe șantier, la fermă sau în parcul auto.",
@@ -257,11 +257,11 @@ export const PAGES = {
     slug: "servicii",
     lastModified: "2026-12-14",
     crumb: "Servicii",
-    title: "Servicii anvelope: vânzare, reșapare, reparații, service OTR",
+    title: "Servicii pentru anvelope grele",
     description:
-      "Toate serviciile Marcelo Tyres: anvelope OTR și agricole noi și second hand, reșapare camion în toate dimensiunile, reșapare și service OTR, reparații, livrare și montaj.",
+      "Descoperă serviciile Marcelo Tyres pentru anvelope grele. Alege anvelope noi sau second hand, reșapare de camion, reparații în atelier sau montaj la utilaj.",
     kicker: "Servicii",
-    h1: "Tot ce ține de anvelopele grele, într-un singur loc",
+    h1: "Servicii pentru anvelope grele",
     lead: "De la vânzare și reșapare până la montaj pe teren, lucrăm cu flote de camioane, cariere, șantiere și ferme.",
     blocks: [],
     faq: [DIM_QA, FIELD_QA, PRICE_QA, WHERE_QA],
@@ -271,9 +271,9 @@ export const PAGES = {
     slug: "despre-noi",
     lastModified: "2026-12-14",
     crumb: "Despre noi",
-    title: "Despre Marcelo Tyres: specialiști în anvelope grele",
+    title: "Despre Marcelo Tyres și atelierul de anvelope",
     description:
-      "Marcelo Tyres SRL este o firmă specializată în anvelope grele: OTR, agricole și camion. Sediu în Techirghiol (CT), punct de lucru în Abrud (AB), diplome de la Camera de Comerț și Industrie.",
+      "Cunoaște echipa Marcelo Tyres din Techirghiol și Abrud. Lucrăm cu anvelope grele pentru camioane și utilaje, de la alegerea dimensiunii până la montaj pe teren.",
     kicker: "Despre noi",
     h1: "Marcelo Tyres, specialiști în anvelope grele",
     lead: "Lucrăm de mulți ani cu anvelope OTR, agricole și de camion. Cunoaștem utilajele și condițiile în care lucrează.",
@@ -293,9 +293,9 @@ export const PAGES = {
     slug: "contact",
     lastModified: "2026-12-14",
     crumb: "Contact",
-    title: "Contact: Techirghiol (Constanța) și Abrud (Alba)",
+    title: "Contact Marcelo Tyres în Techirghiol și Abrud",
     description:
-      "Contact Marcelo Tyres SRL: tel. 0728 290 270, WhatsApp. Sediu în Techirghiol, Str. Alunului nr. 2, jud. Constanța; punct de lucru în Abrud, Str. Decebal nr. 11, jud. Alba.",
+      "Contact Marcelo Tyres la 0728 290 270 sau pe WhatsApp. Găsești sediul pe Str. Alunului nr. 2 în Techirghiol și punctul de lucru pe Str. Decebal nr. 11 în Abrud.",
     kicker: "Contact",
     h1: "Contact și locații",
     lead: "Sună-ne sau scrie-ne pe WhatsApp la 0728 290 270. Discuți direct cu oamenii care fac lucrarea.",
