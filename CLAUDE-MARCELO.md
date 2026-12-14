@@ -27,9 +27,12 @@ Teste:
 
 Toate au trecut la ultimul commit.
 
-## Depinde de proprietar (nefăcut încă)
+## Făcut în cloud (14 dec 2026)
+- Firebase CLI autentificat local (.firebase/config, contul proiectului). Firestore (default) europe-west3: reguli private verificate, protecția la ștergere ACTIVĂ, baza goală (fără date de test).
+- Google: `npm run google:configurare -- --echipa zorkmaster001s-projects --aplica` rulat. Contul panou-site@marcelo-tyres-srl.iam.gserviceaccount.com are 0 chei, doar roles/datastore.user; WIF pool „vercel” / provider „vercel-oidc” (issuer https://oidc.vercel.com/zorkmaster001s-projects) acceptă doar proiectul prj_Nng41AWbHrO9tQSA7mlAbY9tl1Bh în production.
+- Vercel (Production): GCP_WORKLOAD_PROVIDER și GCP_SERVICE_ACCOUNT setate; OIDC federation Enabled, issuer mode team.
 
-1. `npm run firebase:login`, apoi `npm run google:configurare -- --echipa <slug> [--aplica]`. Scriptul creează un cont de serviciu fără cheie, cu rol Cloud Datastore User și WIF doar pentru proiectul Vercel `marcelo-tyres` în Production. E acces persistent, așa că trebuie cerut acordul înainte de `--aplica`.
-2. Variabile de mediu Vercel (doar Production): `ADMIN_ORIGIN`, `GCP_WORKLOAD_PROVIDER`, `GCP_SERVICE_ACCOUNT`; mai târziu cele `WA_*`.
-3. Domeniul, publicarea și `npm run admin:cod` pentru prima intrare.
-4. Aplicația Meta și numărul 0728 290 270 (verificare coexistence).
+## Rămas
+1. Domeniul; apoi ADMIN_ORIGIN=https://domeniu în Vercel Production; NEXT_PUBLIC_SITE_URL (vezi LANSARE-SEO.md).
+2. Push + merge în main (= deploy Vercel), doar cu acordul proprietarului. Lanțul OIDC → Firestore se poate verifica abia pe producție (condiția acceptă doar environment=production): deschide /admin, apoi `npm run admin:cod`.
+3. Aplicația Meta + variabilele WA_* (ghidul e în panou → Setări).
