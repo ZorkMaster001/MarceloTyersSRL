@@ -277,6 +277,28 @@ try {
     "sesiunea veche e revocată",
   );
   ok("ieșire, reconectare cu passkey, revocare globală");
+  // --- cod de recuperare din Firestore (scripts/activeaza-admin.mjs) ---
+  const setup = (c, expires) =>
+    fetch(
+      `http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${env.GCLOUD_PROJECT}/databases/(default)/documents/private/setup`,
+      {
+        method: "PATCH",
+        headers: { Authorization: "Bearer owner", "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: {
+            hash: { stringValue: createHash("sha256").update(c).digest("hex") },
+            expires: { integerValue: String(expires) },
+          },
+        }),
+      },
+    );
+  const rescue = randomBytes(24).toString("base64url");
+  assert.ok((await setup(rescue, Date.now() - 1000)).ok);
+  assert.equal((await post("admin", { action: "begin", code: rescue })).status, 401, "cod expirat");
+  assert.ok((await setup(rescue, Date.now() + 600000)).ok);
+  const r = await (await post("admin", { action: "begin", code: rescue })).json();
+  assert.equal(r.register, true, "codul din Firestore permite o cheie nouă și când există chei");
+  ok("cod de recuperare din Firestore: expirare și acceptare");
   assert.deepEqual(errors, [], "erori JavaScript în pagină");
   console.log("TOATE VERIFICĂRILE AU TRECUT");
 } finally {

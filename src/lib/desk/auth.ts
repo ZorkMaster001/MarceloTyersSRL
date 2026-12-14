@@ -221,7 +221,7 @@ export async function identify(input: {
   name?: string;
   response?: Response;
 }) {
-  if (await limited("auth", 40, 60000)) return;
+  if (await limited("auth", 150, 60000)) return;
   const ring = await keyring(true);
   if (input.action === "begin") {
     if (input.code) {
@@ -277,7 +277,7 @@ export async function identify(input: {
 
 // Adăugarea unui dispozitiv nou (ex. telefonul) dintr-o sesiune deja deschisă.
 export async function addDeviceBegin() {
-  if (await limited("auth", 40, 60000)) return;
+  if (await limited("auth", 150, 60000)) return;
   return { options: await registration(await keyring(true), "add") };
 }
 export async function addDeviceFinish(response: Response, name: unknown) {

@@ -8,7 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "test:admin": "node scripts/emulator.mjs",
-    "admin:local": "node scripts/emulator.mjs dev"
+    "admin:local": "node scripts/emulator.mjs dev",
+    "firebase": "node scripts/firebase.mjs",
+    "firebase:login": "node scripts/firebase.mjs login",
+    "admin:cod": "node scripts/activeaza-admin.mjs",
+    "google:configurare": "node scripts/configureaza-google.mjs"
   },
   "dependencies": {
     "@google-cloud/firestore": "^9.4.1",
