@@ -8,7 +8,8 @@ import {
 } from "@simplewebauthn/server";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
-import { db, hash, equal, origin, limited } from "./db";
+import { burst, db, hash, equal, origin, limited } from "./db";
+import { googleAllowed, googleEmail, googleReady, googleStart, type GoogleState } from "./google";
 import type { Device } from "./model";
 
 // Toată starea de acces stă într-un singur document privat, citit cel mult o dată pe minut
@@ -74,13 +75,18 @@ const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const sign = (secret: string, body: string) =>
   createHmac("sha256", secret).update(body).digest("base64url");
 
-async function setSigned(name: string, data: object, seconds: number) {
+async function setSigned(
+  name: string,
+  data: object,
+  seconds: number,
+  sameSite: "strict" | "lax" = "strict",
+) {
   const { secret } = await keyring();
   const body = b64({ ...data, k: name, exp: Date.now() + seconds * 1000 });
   (await cookies()).set(cookieName(name), body + "." + sign(secret, body), {
     httpOnly: true,
     secure: https(),
-    sameSite: "strict",
+    sameSite,
     path: "/",
     maxAge: seconds,
   });
@@ -106,13 +112,18 @@ async function getSigned(name: string, consume = false) {
   }
 }
 
+const GOOGLE = "google:";
+
 // Sesiune validă = semnătură corectă, neexpirată, aceeași epocă, dispozitivul încă înregistrat.
 export async function session() {
   const s = await getSigned("session");
   if (!s) return;
   const { data, ring } = s;
-  if (data.ep !== ring.epoch || !ring.keys.some((k) => k.id === data.dev))
-    return;
+  const dev = String(data.dev);
+  const known = dev.startsWith(GOOGLE)
+    ? googleAllowed(dev.slice(GOOGLE.length))
+    : ring.keys.some((k) => k.id === dev);
+  if (data.ep !== ring.epoch || !known) return;
   // prelungire tăcută când a trecut jumătate din durată (fără citiri în plus)
   if (data.exp - Date.now() < (SESSION_HOURS / 2) * 3600000)
     await setSigned(
@@ -228,7 +239,8 @@ export async function identify(input: {
       if (!(await setupAllowed(String(input.code), ring))) return;
       return { register: true, options: await registration(ring, "register") };
     }
-    if (!ring.keys.length) return { register: false, empty: true };
+    if (!ring.keys.length)
+      return { register: false, empty: true, google: googleReady() };
     const options = await generateAuthenticationOptions({
       rpID: rp().rpID,
       userVerification: "required",
@@ -273,6 +285,31 @@ export async function identify(input: {
     SESSION_HOURS * 3600,
   );
   return { ok: true };
+}
+
+// Intrarea cu Google. Cookie-ul de stare e Lax (nu Strict), fiindcă întoarcerea vine de pe google.com;
+// ține 10 minute, e de unică folosință și leagă răspunsul de browserul care a pornit intrarea.
+export async function googleBegin() {
+  if (!googleReady() || burst("google", 60, 60000)) return;
+  const { url, state } = googleStart();
+  await setSigned("google", state, 600, "lax");
+  return url;
+}
+export async function googleFinish(code: string, state: string) {
+  if (!googleReady()) return "indisponibil";
+  const s = (await getSigned("google", true))?.data as GoogleState | undefined;
+  if (!s || !code || !equal(state, s.state)) return "eroare";
+  if (await limited("auth", 150, 60000)) return "eroare";
+  const email = await googleEmail(code, s);
+  if (!email) return "eroare";
+  if (!googleAllowed(email)) {
+    await audit("google-refuzat");
+    return "refuzat";
+  }
+  const { epoch } = await keyring(true);
+  await setSigned("session", { ep: epoch, dev: GOOGLE + email }, SESSION_HOURS * 3600);
+  await audit("google-intrare");
+  return "ok";
 }
 
 // Adăugarea unui dispozitiv nou (ex. telefonul) dintr-o sesiune deja deschisă.

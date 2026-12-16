@@ -1,8 +1,26 @@
 {
-  "firestore": { "rules": "firestore.rules" },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
   "emulators": {
-    "firestore": { "host": "127.0.0.1", "port": 8187 },
-    "ui": { "enabled": false },
+    "firestore": {
+      "host": "127.0.0.1",
+      "port": 8187
+    },
+    "ui": {
+      "enabled": false
+    },
     "singleProjectMode": false
+  },
+  "auth": {
+    "providers": {
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Marcelo Tyres",
+        "supportEmail": "darius.8borda@gmail.com",
+        "authorizedRedirectUris": [
+          "https://marcelo-tyres.eu/api/admin/google"
+        ]
+      }
+    }
   }
 }

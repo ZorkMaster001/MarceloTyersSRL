@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
+import { ArrowRight, KeyRound, LogIn, ShieldCheck } from "lucide-react";
 import { api, ApiError, Brand } from "./parts";
 
 export function guessDevice() {
@@ -25,6 +25,12 @@ export function passkeyError(e: unknown) {
   return "";
 }
 
+const GOOGLE_ERRORS: Record<string, string> = {
+  refuzat: "Contul Google ales nu are acces la panou. Alege contul firmei.",
+  indisponibil: "Intrarea cu Google nu este disponibilă acum. Folosește amprenta sau PIN-ul.",
+  eroare: "Intrarea cu Google nu s-a încheiat. Încearcă din nou.",
+};
+
 export default function Login({ onIn }: { onIn: () => Promise<void> }) {
   const [setup, setSetup] = useState(false),
     [busy, setBusy] = useState(false),
@@ -41,6 +47,11 @@ export default function Login({ onIn }: { onIn: () => Promise<void> }) {
       setScanned(code);
       setSetup(true);
     }
+    const fail = new URLSearchParams(location.search).get("intrare");
+    if (fail) {
+      history.replaceState(null, "", location.pathname);
+      setError(GOOGLE_ERRORS[fail] || GOOGLE_ERRORS.eroare);
+    }
     // calculator fără PIN/amprentă configurate: explicăm, altfel confirmarea pare doar că „nu merge”
     window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.()
       .then((ok) => setNoLock(!ok))
@@ -53,8 +64,7 @@ export default function Login({ onIn }: { onIn: () => Promise<void> }) {
       const { startRegistration, startAuthentication } = await import("@simplewebauthn/browser");
       const begin = await api<{ register: boolean; empty?: boolean; options: never }>("begin", { code });
       if (begin.empty) {
-        setSetup(true);
-        setError("Panoul nu are încă nicio cheie. Introdu codul de activare primit.");
+        setError("Niciun dispozitiv nu are încă amprenta salvată. Intră cu Google, apoi adaugă-l din Setări.");
         return;
       }
       const response = begin.register
@@ -86,8 +96,14 @@ export default function Login({ onIn }: { onIn: () => Promise<void> }) {
             ? scanned
               ? "Apasă butonul și confirmă cu amprenta, fața sau PIN-ul cu care deblochezi telefonul."
               : "Introdu codul de activare, apoi confirmă cu amprenta, fața sau PIN-ul dispozitivului. Nu ai nevoie de parolă."
-            : "Intră cu amprenta, fața sau PIN-ul telefonului ori al computerului."}
+            : "Intră cu contul Google al firmei. Merge la fel pe telefon și pe computer."}
         </p>
+        {!setup && (
+          // navigare completă, nu <Link>: ruta trimite spre Google
+          <a className="gold" href="/api/admin/google">
+            <LogIn size={18} /> Intră cu Google <ArrowRight size={18} />
+          </a>
+        )}
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -105,14 +121,14 @@ export default function Login({ onIn }: { onIn: () => Promise<void> }) {
               required
             />
           )}
-          <button className="gold" disabled={busy}>
+          <button className={setup ? "gold" : "mtLink"} disabled={busy}>
             <KeyRound size={18} />
-            {busy ? "Se verifică…" : setup ? "Activează pe acest dispozitiv" : "Intră în panou"}
-            <ArrowRight size={18} />
+            {busy ? "Se verifică…" : setup ? "Activează pe acest dispozitiv" : "Intră cu amprenta sau PIN-ul"}
+            {setup && <ArrowRight size={18} />}
           </button>
         </form>
         {error && <p role="alert">{error}</p>}
-        {noLock && (
+        {setup && noLock && (
           <p>
             Acest dispozitiv nu are încă PIN, amprentă sau față configurate. În Windows: Setări → Conturi → Opțiuni de
             conectare → PIN. Pe telefon: activează blocarea ecranului. Apoi reîncarcă pagina.

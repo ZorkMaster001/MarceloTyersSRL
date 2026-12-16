@@ -27,6 +27,9 @@ const env = {
   WA_TOKEN: "",
   WA_VERIFY_TOKEN: "",
   WA_VERSION: "",
+  GOOGLE_CLIENT_ID: "proba.apps.googleusercontent.com",
+  GOOGLE_CLIENT_SECRET: "proba",
+  ADMIN_GOOGLE_EMAILS: "firma@example.com",
   NEXT_TELEMETRY_DISABLED: "1",
 };
 const server = spawn(
@@ -266,8 +269,8 @@ try {
   // --- ieșire și reconectare; apoi ieșire de pe toate dispozitivele ---
   await page.goto(origin + "/admin#setari");
   await page.getByRole("button", { name: "Ieșire de pe acest dispozitiv" }).click();
-  await btn("Intră în panou").waitFor();
-  await btn("Intră în panou").click();
+  await btn("Intră cu amprenta sau PIN-ul").waitFor();
+  await btn("Intră cu amprenta sau PIN-ul").click();
   await page.getByRole("heading", { name: "Setări" }).waitFor();
   const old = (await context.cookies()).find((c) => c.name === "mt-session");
   assert.equal((await api("logoutAll"))[0], 200);
@@ -277,6 +280,31 @@ try {
     "sesiunea veche e revocată",
   );
   ok("ieșire, reconectare cu passkey, revocare globală");
+  // --- intrarea cu Google: parametrii cererii și respingerea întoarcerilor falsificate ---
+  const gget = (q = "", cookie = "") =>
+    fetch(origin + "/api/admin/google" + q, { redirect: "manual", headers: cookie ? { cookie } : {} });
+  const start = await gget();
+  const to = new URL(start.headers.get("location"));
+  assert.equal(to.origin, "https://accounts.google.com");
+  assert.equal(to.searchParams.get("redirect_uri"), origin + "/api/admin/google");
+  assert.equal(to.searchParams.get("code_challenge_method"), "S256");
+  const set = start.headers.get("set-cookie");
+  assert.match(set, /HttpOnly/i);
+  assert.match(set, /SameSite=lax/i);
+  const gc = set.split(";")[0];
+  for (const [q, c] of [
+    ["?code=x&state=x", ""],
+    ["?code=x&state=fals", gc],
+    ["?code=x&state=" + to.searchParams.get("state"), gc], // cod inventat: refuzat de Google
+    ["?error=access_denied&state=" + to.searchParams.get("state"), gc],
+  ]) {
+    const r = await gget(q, c);
+    assert.match(r.headers.get("location"), /\/admin\?intrare=eroare$/);
+    assert.doesNotMatch(r.headers.get("set-cookie") || "", /mt-session=[^;]/);
+  }
+  // cookie-ul de stare nu poate fi folosit drept sesiune
+  assert.equal((await post("admin", { action: "sync" }, { cookie: gc.replace("mt-google=", "mt-session=") })).status, 401);
+  ok("intrare cu Google: PKCE, stare legată de browser, întoarceri false respinse");
   // --- cod de recuperare din Firestore (scripts/activeaza-admin.mjs) ---
   const setup = (c, expires) =>
     fetch(
