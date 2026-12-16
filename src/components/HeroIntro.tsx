@@ -452,7 +452,7 @@ export default function HeroIntro() {
             <div ref={w2pos} className="absolute top-0 left-0 w-[min(46vw,210px)] will-change-transform lg:w-[min(31vw,56vh,440px)]">
               <div ref={w2roll}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img ref={w2img} src="/img/brand/wheel-2d.webp" alt="Roată de utilaj" aria-hidden="true" width={336} height={336} className="h-auto w-full drop-shadow-[0_26px_30px_rgba(0,0,0,.7)]" />
+                <img ref={w2img} src="/img/brand/wheel-2d.webp" fetchPriority="high" alt="Roată de utilaj" aria-hidden="true" width={336} height={336} className="h-auto w-full drop-shadow-[0_26px_30px_rgba(0,0,0,.7)]" />
               </div>
             </div>
           </div>

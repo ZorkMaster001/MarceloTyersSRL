@@ -59,6 +59,7 @@ Panoul are în **Setări → WhatsApp Business** un ghid pas cu pas, cu verific�
 
 1. Creează în [Meta for Developers](https://developers.facebook.com/apps) o aplicație de tip Business, cu produsul WhatsApp. Adaugă numărul **0728 290 270**.
    - Înainte, verifică dacă numărul poate rămâne și în aplicația WhatsApp Business de pe telefon (modul „coexistence”).
+   - Atenție: modul „coexistence” trece prin Embedded Signup, printr-un Solution Partner / Tech Provider Meta. Fără el, NU adăuga 0728 290 270 în Cloud API: numărul poate ieși din aplicația de pe telefon. Probele se fac cu numărul de test Meta.
    - Nu șterge contul de pe telefon ca să faci probe.
 2. Pune în Vercel, doar la Production și marcate Sensitive: `WA_TOKEN` (token permanent de System User), `WA_APP_SECRET`, `WA_PHONE_ID`, `WA_WABA_ID`.
    - `WA_VERSION` e opțional (implicit `v24.0`).
