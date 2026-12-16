@@ -3,7 +3,7 @@ import { SITE_NAME, abs } from "./site";
 
 export function pageSeo(path: string, title: string, description: string): Metadata {
   const url = abs(path);
-  const image = { url: abs("/img/og.jpg"), width: 1200, height: 630, alt: "Anvelope grele Marcelo Tyres" };
+  const image = { url: abs("/img/og-v2.jpg"), width: 1200, height: 630, alt: "Marcelo Tyres: anvelope OTR, agricole și reșapare camion, livrare și montaj în toată țara" };
   return {
     title, description,
     alternates: { canonical: url },

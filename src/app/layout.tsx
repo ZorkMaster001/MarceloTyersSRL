@@ -50,7 +50,7 @@ const place = (l: (typeof LOCATIONS)[number], region: string, id: string) => ({
   parentOrganization: { "@id": ORG },
   url: abs("/contact"),
   telephone: PHONE,
-  image: abs("/img/og.jpg"),
+  image: abs("/img/og-v2.jpg"),
   address: { "@type": "PostalAddress", streetAddress: l.street, addressLocality: l.city, addressRegion: region, addressCountry: "RO" },
   hasMap: l.maps,
   areaServed: { "@type": "Country", name: "România" },
@@ -65,7 +65,7 @@ const jsonLd = {
       legalName: "MARCELO TYRES SRL",
       url: abs("/"),
       logo: abs("/img/logo-180.png"),
-      image: abs("/img/og.jpg"),
+      image: abs("/img/og-v2.jpg"),
       telephone: PHONE,
       description:
         "Firmă specializată în anvelope grele: anvelope OTR și agricole noi și second hand, reșapare anvelope camion în toate dimensiunile, reșapare și service anvelope OTR, reparații, livrare și montaj în toată țara.",
