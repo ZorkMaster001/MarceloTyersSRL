@@ -1,8 +1,10 @@
 "use client";
 
 import { track } from "@/lib/traffic";
+import { normalizePhone } from "@/lib/desk/model";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { PhoneIcon, WaIcon } from "./Icons";
 import { PHONE, PHONE_SHORT, SERVICE_OPTIONS, waLink } from "@/lib/site";
@@ -41,6 +43,7 @@ export default function OfferForm() {
   const [name, setName] = useState("");
   const [tel, setTel] = useState("");
   const [err, setErr] = useState(false);
+  const trap = useRef<HTMLInputElement>(null);
 
   const go = (n: number) => { setDir(n > step ? 1 : -1); setStep(n); };
 
@@ -62,7 +65,7 @@ export default function OfferForm() {
 
   const send = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !tel.trim()) { setErr(true); return; }
+    if (!name.trim() || !normalizePhone(tel)) { setErr(true); return; }
     setErr(false);
     const lines = [
       "Bună ziua! Aș dori o ofertă.",
@@ -74,6 +77,14 @@ export default function OfferForm() {
       msg.trim() && `Detalii: ${msg.trim()}`,
     ].filter(Boolean);
     track("whatsapp");
+    // cererea ajunge și direct la firmă: dacă omul nu mai apasă „trimite” în WhatsApp, nu se pierde
+    void fetch("/api/lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, phone: tel, service: svc, size, qty, note: msg, website: trap.current?.value }),
+      keepalive: true,
+      credentials: "omit",
+    }).catch(() => {});
     window.open(waLink(lines.join("\n")), "_blank", "noopener");
   };
 
@@ -205,7 +216,7 @@ export default function OfferForm() {
                   </div>
                   <div>
                     <label htmlFor="of-tel" className={lbl}>Telefon</label>
-                    <input id="of-tel" value={tel} onChange={(e) => setTel(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" aria-invalid={(err && !tel.trim()) || undefined} placeholder="07xx xxx xxx" className={input} />
+                    <input id="of-tel" value={tel} onChange={(e) => setTel(e.target.value)} type="tel" inputMode="tel" autoComplete="tel" aria-invalid={(err && !normalizePhone(tel)) || undefined} placeholder="07xx xxx xxx" className={input} />
                   </div>
                 </div>
 
@@ -225,9 +236,15 @@ export default function OfferForm() {
                   </div>
                 </div>
 
+                <p className="text-[12.5px] leading-relaxed text-text/60">
+                  Păstrăm cererea ca să te putem contacta pentru ofertă.{" "}
+                  <Link href="/confidentialitate" className="underline underline-offset-2 hover:text-text">Cum folosim datele</Link>
+                </p>
+                <input ref={trap} name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
+
                 {err && (
                   <p role="alert" className="rounded-lg bg-brand-red/10 px-3.5 py-2.5 text-[13.5px] font-medium text-brand-red">
-                    Completează numele și telefonul, te rugăm.
+                    Completează numele și un număr de telefon valid, te rugăm.
                   </p>
                 )}
               </div>

@@ -1,11 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { openStages, stages, type Traffic } from "@/lib/desk/model";
+import { formatPhone, openStages, stages, type InboxDay, type Traffic } from "@/lib/desk/model";
 import type { Store } from "./Desk";
-import { api, lei } from "./parts";
+import { api, lei, when } from "./parts";
+import { leadWrote } from "./Leads";
 
 // Traficul se citește la deschiderea paginii, cel mult o dată la 5 minute (≤ 30 citiri).
-let cache: { at: number; days: number; traffic: Traffic[] } | undefined;
+let cache: { at: number; days: number; traffic: Traffic[]; inbox: InboxDay[] } | undefined;
 const pageNames: Record<string, string> = { "/": "Prima pagină" };
 
 type Bar = { key: string; label: string; value: number; tip: string };
@@ -43,17 +44,19 @@ function Bars({ title, total, bars, color, unit }: { title: string; total: strin
 
 export default function Stats({ s }: { s: Store }) {
   const [days, setDays] = useState(30);
-  const fresh = (d: number) => (cache && cache.days === d && Date.now() - cache.at < 300000 ? cache.traffic : null);
-  const [traffic, setTraffic] = useState<Traffic[] | null>(() => fresh(30));
+  const fresh = (d: number) => (cache && cache.days === d && Date.now() - cache.at < 300000 ? cache : null);
+  const [traffic, setTraffic] = useState<Traffic[] | null>(() => fresh(30)?.traffic || null);
+  const [inbox, setInbox] = useState<InboxDay[]>(() => fresh(30)?.inbox || []);
   const [error, setError] = useState(false);
   const want = useRef(30);
   const load = useCallback(async (d: number) => {
     want.current = d;
-    const r = await api<{ traffic: Traffic[] }>("stats", { days: d }).catch(() => null);
+    const r = await api<{ traffic: Traffic[]; inbox: InboxDay[] }>("stats", { days: d }).catch(() => null);
     if (want.current !== d) return;
     if (!r) return setError(true);
-    cache = { at: Date.now(), days: d, traffic: r.traffic };
+    cache = { at: Date.now(), days: d, traffic: r.traffic, inbox: r.inbox };
     setTraffic(r.traffic);
+    setInbox(r.inbox);
     setError(false);
   }, []);
   useEffect(() => {
@@ -64,7 +67,8 @@ export default function Stats({ s }: { s: Store }) {
   function pick(d: number) {
     setDays(d);
     const c = fresh(d);
-    setTraffic(c);
+    setTraffic(c?.traffic || null);
+    setInbox(c?.inbox || []);
     if (!c) void load(d);
   }
 
@@ -81,6 +85,16 @@ export default function Stats({ s }: { s: Store }) {
       const label = d.slice(8) + "." + d.slice(5, 7);
       return { key: d, label, value: v, tip: new Date(d + "T12:00:00Z").toLocaleDateString("ro-RO", { weekday: "long", day: "numeric", month: "long" }) };
     });
+  // Cine a scris cu adevărat: oameni diferiți în perioadă (din fișele sincronizate) și mesajele lor.
+  const writers = s.contacts
+    .filter((c) => dayList[0] && c.lastin >= Date.parse(dayList[0] + "T00:00:00+02:00"))
+    .sort((a, b) => b.lastin - a.lastin);
+  const received = inbox.reduce((a, d) => a + d.messages, 0);
+  const live = s.wa.connected || writers.length > 0;
+  const writerBars = series("").map((b) => {
+    const d = inbox.find((x) => x.day === b.key);
+    return { ...b, value: d?.people || 0, tip: b.tip + " · " + (d?.messages || 0) + " mesaje" };
+  });
   const views = sum("view"),
     wa = sum("whatsapp"),
     calls = sum("call");
@@ -108,7 +122,7 @@ export default function Stats({ s }: { s: Store }) {
     };
   });
   const maxStage = Math.max(1, ...byStage.map((x) => x.n));
-  const newClients = s.contacts.filter((c) => (c.created || 0) > s.now - days * 86400000).length;
+  const asked = s.leads.filter((l) => l.at > s.now - days * 86400000);
 
   return (
     <div className="mtPage">
@@ -124,6 +138,11 @@ export default function Stats({ s }: { s: Store }) {
       </div>
       <div className="mtCards">
         <div className="mtStat">
+          <strong>{live ? writers.length : "–"}</strong>
+          <span>Au scris pe WhatsApp</span>
+          <em>{live ? received + (received === 1 ? " mesaj primit" : " mesaje primite") : "după conectarea WhatsApp"}</em>
+        </div>
+        <div className="mtStat">
           <strong>{traffic ? views : "…"}</strong>
           <span>Afișări de pagină</span>
         </div>
@@ -137,10 +156,34 @@ export default function Stats({ s }: { s: Store }) {
           <span>Clickuri pe telefon</span>
         </div>
         <div className="mtStat">
-          <strong>{newClients}</strong>
-          <span>Clienți noi în panou</span>
+          <strong>{asked.length}</strong>
+          <span>Cereri de ofertă</span>
+          {asked.length > 0 && live && <em>{asked.filter((l) => !leadWrote(s, l)).length} fără mesaj</em>}
         </div>
       </div>
+      {live && (
+        <div className="mtGrid2">
+          <Bars title="Oameni care au scris, pe zi" total={String(writers.length)} bars={writerBars} color="#2fbf68" unit="oameni" />
+          <section className="mtCard">
+            <h3>Cine a scris · {days} zile</h3>
+            {writers.slice(0, 8).map((c) => (
+              <button key={c.phone} className="mtRow" onClick={() => s.go("mesaje", c.phone)}>
+                <span>
+                  <b>{c.name}</b>
+                  <small>{formatPhone(c.phone)}</small>
+                </span>
+                <time>{when(c.lastin, s.now)}</time>
+              </button>
+            ))}
+            {!writers.length && <p className="mtMuted">Niciun mesaj primit în această perioadă.</p>}
+            {writers.length > 8 && (
+              <button className="mtGhost" onClick={() => s.go("mesaje")}>
+                Toate conversațiile
+              </button>
+            )}
+          </section>
+        </div>
+      )}
       {traffic && (
         <div className="mtGrid3">
           <Bars title="Afișări pe zi" total={String(views)} bars={series("view")} color="#f4b400" unit="afișări" />
@@ -166,7 +209,7 @@ export default function Stats({ s }: { s: Store }) {
       <section className="mtCard">
         <h3>Pagini · {days} zile</h3>
         <p className="mtMuted">
-          Fiecare pagină se numără o dată per vizită. Clickurile arată intenția, nu confirmă un mesaj sau un apel. Nu folosim cookie-uri și nu salvăm adrese IP.
+          Fiecare pagină se numără o dată per vizită. Clickurile arată doar intenția; „Au scris pe WhatsApp” numără mesajele primite cu adevărat. Nu folosim cookie-uri și nu salvăm adrese IP.
         </p>
         <div className="mtTable">
           <table>

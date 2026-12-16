@@ -63,9 +63,28 @@ export type Message = {
 
 export type Traffic = { day: string; path: string; event: string; n: number };
 
+// Cererea de ofertă completată pe site. Numărul e declarat de vizitator, nu verificat.
+export type Lead = {
+  id: string;
+  phone: string;
+  name: string;
+  service: string;
+  size: string;
+  qty: number;
+  note: string;
+  at: number;
+  updated: number;
+  done: boolean;
+  deleted?: boolean;
+};
+
+// Mesaje WhatsApp primite într-o zi și de la câți oameni diferiți.
+export type InboxDay = { day: string; messages: number; people: number };
+
 export type Sync = {
   contacts: Contact[];
   orders: Order[];
+  leads: Lead[];
   at: number; // momentul serverului; clientul îl trimite înapoi ca „since”
   full: boolean;
   wa: { ready: boolean; connected: boolean };

@@ -1,7 +1,9 @@
-import { db, hash } from "./db";
+import { FieldValue } from "@google-cloud/firestore";
+import { day, db, hash } from "./db";
 import type { Message } from "./model";
 
-// O tranzacție pe mesaj: 2 citiri (clientul + mesajul, pentru deduplicare) și 2 scrieri.
+// O tranzacție pe mesaj: 2 citiri (clientul + mesajul, pentru deduplicare) și 2 scrieri,
+// plus una pentru statistica zilei la mesajele primite (câte mesaje și câți oameni au scris).
 export async function storeMessage(message: Message, profile?: string) {
   const { phone, id, at, body, outgoing } = message;
   const contact = db().collection("contacts").doc(phone);
@@ -13,6 +15,21 @@ export async function storeMessage(message: Message, profile?: string) {
     tx.create(ref, message);
     const now = Date.now();
     const incoming = !outgoing && at >= (data?.lastin || 0);
+    if (!outgoing) {
+      const today = day(at);
+      const firstToday = incoming && (!data?.lastin || day(data.lastin) !== today);
+      tx.set(
+        db().collection("traffic").doc(today),
+        {
+          day: today,
+          inbox: {
+            messages: FieldValue.increment(1),
+            ...(firstToday ? { people: FieldValue.increment(1) } : {}),
+          },
+        },
+        { merge: true },
+      );
+    }
     tx.set(
       contact,
       {

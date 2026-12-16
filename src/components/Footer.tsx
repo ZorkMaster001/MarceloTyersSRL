@@ -10,6 +10,7 @@ const SERVICES = [
   ["Reparații anvelope", "/reparatii-anvelope"],
   ["Service OTR pe teren", "/service-anvelope-otr"],
   ["Despre noi", "/despre-noi"],
+  ["Confidențialitate", "/confidentialitate"],
 ] as const;
 
 const PinIcon = () => (

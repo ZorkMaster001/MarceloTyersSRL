@@ -231,6 +231,15 @@ try {
   // --- statistici și setări ---
   await page.goto(origin + "/admin#statistici");
   await page.getByText("Afișări pe zi").waitFor();
+  const [, st] = await api("stats", { days: 30 });
+  const [, all] = await api("sync", { since: 0 });
+  const wrote = all.contacts.filter((c) => c.lastin > 0);
+  assert.ok(wrote.length > 0);
+  assert.equal(st.inbox.reduce((a, d) => a + d.people, 0), wrote.length, "oameni care au scris, fără dublări");
+  assert.ok(st.inbox.reduce((a, d) => a + d.messages, 0) >= wrote.length);
+  await page.getByText("Cine a scris").waitFor();
+  assert.equal(await page.locator(".mtStat", { hasText: "Au scris pe WhatsApp" }).locator("strong").innerText(), String(wrote.length));
+  ok("statistici: câți oameni au scris cu adevărat, separat de clickuri");
   await page.getByText("Comenzi după etapă").waitFor();
   await shot("4-statistici");
   await page.goto(origin + "/admin#setari");
@@ -243,9 +252,48 @@ try {
   assert.equal(devs.devices[0].current, true);
   ok("statistici, ghid WhatsApp, dispozitive");
 
+  // --- cereri de pe site: formular real, cine a scris și cine nu ---
+  const lead = (d, h) => post("lead", { name: "Vasile Cerere", phone: "0733 444 555", qty: 4, size: "23.5R25", ...d }, h);
+  assert.equal((await lead({}, { origin: "https://atacator.ro" })).status, 403);
+  assert.equal((await lead({ phone: "abc" })).status, 400);
+  assert.equal((await lead({ website: "spam" })).status, 204);
+  assert.equal((await lead({ phone: "40700000000", name: "Alt nume" })).status, 204);
+  const pub = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
+  const site = await pub.newPage();
+  await pub.route(/wa\.me|whatsapp\.com/, (r) => r.abort());
+  await site.goto(origin + "/");
+  const form = site.locator("form", { hasText: "Cerere de ofertă" });
+  await form.getByText("Anvelope camion", { exact: true }).click();
+  await form.getByLabel(/Dimensiunea/).fill("315/80 R22.5");
+  await form.getByRole("button", { name: "Continuă" }).click();
+  await form.getByLabel("Nume / firmă").fill("<b>Maria</b> Formular");
+  await form.getByLabel("Telefon", { exact: true }).fill("0744 555 666");
+  const saved = site.waitForResponse(/api\/lead/);
+  await form.getByRole("button", { name: /Trimite/ }).click();
+  assert.equal((await saved).status(), 204);
+  await pub.close();
+  const [, ls] = await api("sync", { since: 0 });
+  assert.equal(ls.leads.length, 2, "capcana și numerele greșite nu se salvează");
+  assert.equal(ls.contacts.find((c) => c.phone === "40700000000").name, "Ion Popescu", "formularul nu modifică fișa clientului");
+  await page.goto(origin + "/admin#acasa");
+  await page.reload();
+  await page.goto(origin + "/admin#cereri");
+  await page.getByText("<b>Maria</b> Formular").waitFor();
+  assert.equal(await page.locator(".mtLead").count(), 1, "cine a scris deja nu e de contactat");
+  assert.match(await page.locator(".mtLead a", { hasText: "Scrie-i" }).getAttribute("href"), /wa\.me\/40744555666/);
+  await shot("7-cereri");
+  await page.locator(".mtLead").getByRole("button", { name: "Contactat" }).click();
+  await page.getByText("Nimeni de contactat").waitFor();
+  const mine = ls.leads.find((l) => l.phone === "40744555666");
+  assert.equal((await post("admin", { action: "lead.delete", id: mine.id })).status, 401);
+  assert.equal((await api("lead.delete", { id: mine.id }))[0], 200);
+  const [, cleaned] = await api("sync", { since: 0 });
+  assert.ok(!cleaned.leads.some((l) => l.phone === "40744555666"));
+  ok("cereri de pe site: formular, cine n-a trimis mesajul, contactat, ștergere");
+
   // --- telefon: fără scroll orizontal, meniu jos, panouri pe rând ---
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const view of ["acasa", "mesaje", "clienti", "comenzi", "statistici", "setari", "mesaje/40700000000", "clienti/40700000000"]) {
+  for (const view of ["acasa", "cereri", "mesaje", "clienti", "comenzi", "statistici", "setari", "mesaje/40700000000", "clienti/40700000000"]) {
     await page.goto(origin + "/admin#" + view);
     await page.locator(".mtSide nav").waitFor();
     await page.waitForTimeout(250);

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowRight,
   ChartColumn,
+  ClipboardList,
   Inbox as InboxIcon,
   LayoutDashboard,
   LogOut,
@@ -13,18 +14,20 @@ import {
   Users,
   WifiOff,
 } from "lucide-react";
-import type { Contact, Order, Sync } from "@/lib/desk/model";
+import type { Contact, Lead, Order, Sync } from "@/lib/desk/model";
 import { api, ApiError, Avatar, Brand, Empty, StageBadge, lei, openOrders, when } from "./parts";
 import Login from "./Login";
 import Inbox from "./Inbox";
 import Clients from "./Clients";
+import Leads, { leadOpen } from "./Leads";
 import Orders from "./Orders";
 import Stats from "./Stats";
 import Settings from "./Settings";
 
-export type View = "acasa" | "mesaje" | "clienti" | "comenzi" | "statistici" | "setari";
+export type View = "acasa" | "cereri" | "mesaje" | "clienti" | "comenzi" | "statistici" | "setari";
 const nav: { id: View; label: string; Icon: typeof LayoutDashboard; mobile?: boolean }[] = [
   { id: "acasa", label: "Acasă", Icon: LayoutDashboard, mobile: true },
+  { id: "cereri", label: "Cereri", Icon: ClipboardList, mobile: true },
   { id: "mesaje", label: "Conversații", Icon: MessagesSquare, mobile: true },
   { id: "clienti", label: "Clienți", Icon: Users, mobile: true },
   { id: "comenzi", label: "Comenzi", Icon: Truck, mobile: true },
@@ -36,6 +39,7 @@ const views = nav.map((n) => n.id);
 export type Store = {
   contacts: Contact[];
   orders: Order[];
+  leads: Lead[];
   byPhone: Map<string, Contact>;
   wa: Sync["wa"];
   today: string;
@@ -56,6 +60,7 @@ export default function Desk() {
   const [signed, setSigned] = useState<boolean | null>(null);
   const [contacts, setContacts] = useState<Map<string, Contact>>(new Map());
   const [orders, setOrders] = useState<Map<string, Order>>(new Map());
+  const [leads, setLeads] = useState<Map<string, Lead>>(new Map());
   const [wa, setWa] = useState<Sync["wa"]>({ ready: false, connected: false });
   const [today, setToday] = useState("");
   const [route, setRoute] = useState<{ view: View; id: string }>({ view: "acasa", id: "" });
@@ -73,6 +78,7 @@ export default function Desk() {
     since.current = 0;
     setContacts(new Map());
     setOrders(new Map());
+    setLeads(new Map());
     setSigned(false);
   }, []);
 
@@ -95,6 +101,14 @@ export default function Desk() {
           for (const o of r.orders) {
             if (o.deleted) next.delete(o.id);
             else next.set(o.id, o);
+          }
+          return next;
+        });
+        setLeads((old) => {
+          const next = r.full ? new Map<string, Lead>() : new Map(old);
+          for (const l of r.leads) {
+            if (l.deleted) next.delete(l.id);
+            else next.set(l.id, l);
           }
           return next;
         });
@@ -189,6 +203,7 @@ export default function Desk() {
       return n;
     });
     setOrders((m) => new Map([...m].filter(([, o]) => o.phone !== phone)));
+    setLeads((m) => new Map([...m].filter(([, l]) => l.phone !== phone)));
   }, []);
 
   const list = useMemo(
@@ -202,6 +217,7 @@ export default function Desk() {
     () => [...orders.values()].sort((a, b) => b.updated - a.updated),
     [orders],
   );
+  const leadList = useMemo(() => [...leads.values()].sort((a, b) => b.at - a.at), [leads]);
   const [now, setNow] = useState(0);
   useEffect(() => {
     const t = () => setNow(Date.now());
@@ -221,6 +237,7 @@ export default function Desk() {
   const store: Store = {
     contacts: list,
     orders: orderList,
+    leads: leadList,
     byPhone: contacts,
     wa,
     today,
@@ -232,6 +249,7 @@ export default function Desk() {
     forget,
   };
   const waiting = list.filter((c) => c.waiting).length;
+  const toCall = leadList.filter((l) => leadOpen({ byPhone: contacts }, l)).length;
   const active = nav.find((n) => n.id === route.view)!;
 
   return (
@@ -249,6 +267,7 @@ export default function Desk() {
               <Icon size={19} />
               <span>{label}</span>
               {id === "mesaje" && waiting > 0 && <b aria-label={waiting + " de răspuns"}>{waiting}</b>}
+              {id === "cereri" && toCall > 0 && <b aria-label={toCall + " de contactat"}>{toCall}</b>}
             </button>
           ))}
         </nav>
@@ -276,6 +295,7 @@ export default function Desk() {
           )}
         </header>
         {route.view === "acasa" && <Home s={store} />}
+        {route.view === "cereri" && <Leads s={store} />}
         {route.view === "mesaje" && <Inbox s={store} phone={route.id} />}
         {route.view === "clienti" && <Clients s={store} phone={route.id} />}
         {route.view === "comenzi" && <Orders s={store} id={route.id} />}
@@ -299,12 +319,11 @@ function Home({ s }: { s: Store }) {
   const delivered = s.orders.filter(
     (o) => o.stage === "Livrat" && new Date(o.history.at(-1)?.at || o.updated).toISOString().slice(0, 7) === month,
   );
-  const fresh = s.contacts.filter((c) => (c.created || 0) > s.now - 30 * 86400000);
   const cards = [
+    { label: "Cereri de contactat", value: s.leads.filter((l) => leadOpen(s, l)).length, Icon: ClipboardList, to: "cereri" as View },
     { label: "De răspuns", value: waiting.length, Icon: InboxIcon, to: "mesaje" as View },
     { label: "Comenzi deschise", value: open.length, Icon: Truck, to: "comenzi" as View },
     { label: "Livrate luna aceasta", value: delivered.length, Icon: PackageCheck, to: "comenzi" as View, sub: lei(delivered.reduce((a, o) => a + (o.value || 0), 0)) },
-    { label: "Clienți noi · 30 zile", value: fresh.length, Icon: Users, to: "clienti" as View },
   ];
   return (
     <div className="mtPage">

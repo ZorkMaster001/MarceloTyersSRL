@@ -24,6 +24,7 @@ import {
   normalizePhone,
   stages,
   type Contact,
+  type Lead,
   type Order,
   type Stage,
 } from "@/lib/desk/model";
@@ -56,6 +57,21 @@ async function wa(fresh = false) {
   };
 }
 
+// Cererile de pe site se șterg după 12 luni (promisiunea din pagina Confidențialitate).
+const LEAD_DAYS = 365;
+async function purgeLeads(now: number) {
+  const old = await db()
+    .collection("leads")
+    .where("at", "<", now - LEAD_DAYS * 86400000)
+    .limit(100)
+    .get();
+  if (old.empty) return;
+  const batch = db().batch();
+  old.docs.forEach((d) => batch.delete(d.ref));
+  await batch.commit();
+}
+const leadId = (v: unknown) => (typeof v === "string" && /^[a-f0-9]{32}$/.test(v) ? v : "");
+
 export async function POST(req: Request) {
   if (!local(req)) return result({}, 403);
   const data = await raw(req, 16384)
@@ -86,17 +102,25 @@ export async function POST(req: Request) {
         const since = Number(data.since) || 0;
         const full = since <= 0;
         const after = since - 5000; // marjă pentru ceasurile instanțelor
-        const [contacts, orders] = await Promise.all([
+        const [contacts, orders, leads] = await Promise.all([
           full
             ? db().collection("contacts").get()
             : db().collection("contacts").where("updated", ">", after).get(),
           full
             ? db().collection("orders").where("deleted", "==", false).get()
             : db().collection("orders").where("updated", ">", after).get(),
+          db()
+            .collection("leads")
+            .where("updated", ">", full ? now - LEAD_DAYS * 86400000 : after)
+            .get(),
         ]);
+        if (full) await purgeLeads(now);
         return result({
           contacts: contacts.docs.map((d) => d.data() as Contact),
           orders: orders.docs.map((d) => ({ ...(d.data() as Order), id: d.id })),
+          leads: leads.docs
+            .map((d) => ({ ...(d.data() as Lead), id: d.id }))
+            .filter((l) => !full || !l.deleted),
           at: now,
           full,
           wa: await wa(),
@@ -125,6 +149,12 @@ export async function POST(req: Request) {
           .where("day", ">=", day(now - (days - 1) * 86400000))
           .get();
         return result({
+          // mesaje primite cu adevărat pe WhatsApp, nu clickuri
+          inbox: traffic.docs.map((d) => ({
+            day: d.id,
+            messages: Number(d.get("inbox.messages")) || 0,
+            people: Number(d.get("inbox.people")) || 0,
+          })),
           traffic: traffic.docs.flatMap((d) =>
             Object.entries(
               (d.get("counts") || {}) as Record<string, Record<string, number>>,
@@ -187,15 +217,31 @@ export async function POST(req: Request) {
         return result({ ok: true });
       }
 
-      // Ștergere definitivă (dreptul de ștergere): mesaje, comenzi și fișa clientului.
+      case "lead.done": {
+        const id = leadId(data.id);
+        if (!id) return result({}, 400);
+        await db().collection("leads").doc(id).update({ done: data.done === true, updated: now });
+        return result({ ok: true });
+      }
+      // Datele personale dispar imediat; rămâne doar marcajul, ca celelalte dispozitive să afle.
+      case "lead.delete": {
+        const id = leadId(data.id);
+        if (!id) return result({}, 400);
+        await db().collection("leads").doc(id).set({ deleted: true, at: now, updated: now });
+        return result({ ok: true });
+      }
+
+      // Ștergere definitivă (dreptul de ștergere): mesaje, comenzi, cereri și fișa clientului.
       case "contact.delete": {
         const phone = normalizePhone(data.phone);
         if (!phone) return result({}, 400);
         const ref = db().collection("contacts").doc(phone);
         await db().recursiveDelete(ref);
         const orders = await db().collection("orders").where("phone", "==", phone).get();
+        const leads = await db().collection("leads").where("phone", "==", phone).get();
         const batch = db().batch();
         orders.docs.forEach((d) => batch.delete(d.ref));
+        leads.docs.forEach((d) => batch.set(d.ref, { deleted: true, at: now, updated: now }));
         batch.create(db().collection("audit").doc(), { at: now, action: "contact-delete" });
         await batch.commit();
         return result({ ok: true });
