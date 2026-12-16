@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, KeyRound, ShieldCheck } from "lucide-react";
 import { api, ApiError, Brand } from "./parts";
 
@@ -28,7 +28,24 @@ export function passkeyError(e: unknown) {
 export default function Login({ onIn }: { onIn: () => Promise<void> }) {
   const [setup, setSetup] = useState(false),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [scanned, setScanned] = useState(""),
+    [noLock, setNoLock] = useState(false);
+  // Link de activare scanat cu telefonul: /admin#cod=… Partea de după # nu ajunge la server
+  // și o ștergem imediat din bara de adrese.
+  useEffect(() => {
+    const code = /^#cod=([\w-]{20,64})$/.exec(location.hash)?.[1];
+    if (code) {
+      history.replaceState(null, "", location.pathname);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setScanned(code);
+      setSetup(true);
+    }
+    // calculator fără PIN/amprentă configurate: explicăm, altfel confirmarea pare doar că „nu merge”
+    window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.()
+      .then((ok) => setNoLock(!ok))
+      .catch(() => {});
+  }, []);
   async function go(code?: string) {
     setBusy(true);
     setError("");
@@ -66,17 +83,19 @@ export default function Login({ onIn }: { onIn: () => Promise<void> }) {
         <h1>{setup ? "Activează panoul" : "Bun venit"}</h1>
         <p>
           {setup
-            ? "Introdu codul de activare, apoi confirmă cu amprenta, fața sau PIN-ul dispozitivului. Nu ai nevoie de parolă."
+            ? scanned
+              ? "Apasă butonul și confirmă cu amprenta, fața sau PIN-ul cu care deblochezi telefonul."
+              : "Introdu codul de activare, apoi confirmă cu amprenta, fața sau PIN-ul dispozitivului. Nu ai nevoie de parolă."
             : "Intră cu amprenta, fața sau PIN-ul telefonului ori al computerului."}
         </p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
             const code = String(new FormData(e.currentTarget).get("code") || "").trim();
-            void go(setup ? code : undefined);
+            void go(setup ? scanned || code : undefined);
           }}
         >
-          {setup && (
+          {setup && !scanned && (
             <input
               name="code"
               type="password"
@@ -93,10 +112,17 @@ export default function Login({ onIn }: { onIn: () => Promise<void> }) {
           </button>
         </form>
         {error && <p role="alert">{error}</p>}
+        {noLock && (
+          <p>
+            Acest dispozitiv nu are încă PIN, amprentă sau față configurate. În Windows: Setări → Conturi → Opțiuni de
+            conectare → PIN. Pe telefon: activează blocarea ecranului. Apoi reîncarcă pagina.
+          </p>
+        )}
         <button
           className="mtLink"
           onClick={() => {
             setSetup(!setup);
+            setScanned("");
             setError("");
           }}
         >

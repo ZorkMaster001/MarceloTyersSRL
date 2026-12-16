@@ -3,6 +3,7 @@
 // Merge și pentru recuperare (telefon pierdut): cine poate rula scriptul are oricum acces la proiect.
 //   npm run admin:cod
 import { randomBytes, createHash } from "node:crypto";
+import QRCode from "qrcode";
 import { gapi, project } from "./google.mjs";
 
 const minutes = 30;
@@ -21,11 +22,15 @@ await gapi(
     },
   },
 );
+const link = `https://marcelo-tyres.eu/admin#cod=${code}`;
 console.log(`
-Cod de activare (valabil ${minutes} de minute, o singură folosire):
+Cel mai simplu: scanează cu camera telefonului, apasă butonul și pune amprenta.
+
+${await QRCode.toString(link, { type: "terminal", small: true })}
+Sau manual. Cod de activare (valabil ${minutes} de minute, o singură folosire):
 
     ${code}
 
-Deschide https://<domeniul-firmei>/admin → „Prima activare sau dispozitiv pierdut”,
+Deschide https://marcelo-tyres.eu/admin → „Prima activare sau dispozitiv pierdut”,
 lipește codul și confirmă cu amprenta / fața / PIN-ul. Nu trimite codul pe chat sau e-mail.
 `);
