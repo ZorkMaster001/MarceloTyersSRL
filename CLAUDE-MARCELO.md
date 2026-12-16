@@ -37,7 +37,9 @@ Toate au trecut la ultimul commit.
 - Vercel Production: ADMIN_ORIGIN și NEXT_PUBLIC_SITE_URL = https://marcelo-tyres.eu. main = producție.
 - Lanțul OIDC → Firestore verificat live: /api/admin răspunde, încă fără niciun dispozitiv înregistrat.
 - Roata din hero: `node scripts/verifica-roata.mjs <adresa>` verifică șase situații (fără WebGL, animații oprite etc.).
-- Rămâne: activarea /admin, Search Console, WhatsApp (nu adăuga 0728 290 270 în Cloud API fără coexistence, vezi ADMIN.md). Lista de mai jos e cea veche.
+- Panou: „Intră cu Google” verificat live cu marcelotyres@gmail.com (src/lib/desk/google.ts). Search Console: domeniu confirmat, sitemap trimis, indexare cerută pentru 9 pagini; IndexNow: scripts/indexnow.mjs.
+- Previzualizarea linkurilor: /api/share/[pagina], doar pentru WhatsApp, Facebook etc. (next.config.ts).
+- Rămâne: WhatsApp (nu adăuga 0728 290 270 în Cloud API fără coexistence, vezi ADMIN.md). Lista de mai jos e cea veche.
 
 ## Rămas
 1. Domeniul; apoi ADMIN_ORIGIN=https://domeniu în Vercel Production; NEXT_PUBLIC_SITE_URL (vezi LANSARE-SEO.md).

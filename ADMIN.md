@@ -7,7 +7,7 @@ Panoul e la `/admin` pe domeniul firmei. E un mic CRM:
 - **Comenzi:** oricâte per client, pe etape (Nou → Ofertat → Confirmat → În livrare → Livrat / Anulat), cu istoric și dată de livrare.
 - **Statistici:** vizite, clickuri pe WhatsApp și telefon, comenzi.
 
-Intrarea se face fără parolă, cu passkey: amprenta, fața sau PIN-ul dispozitivului. Pagina nu apare în Google.
+Intrarea se face cu **„Intră cu Google”**, doar pentru adresele din `ADMIN_GOOGLE_EMAILS` (Vercel, Production; separate prin virgulă, apoi Redeploy). Ca alternativă, fără parolă, cu passkey: amprenta, fața sau PIN-ul dispozitivului. Clientul OAuth se configurează cu `node scripts/configureaza-intrarea-google.mjs <adresa>`. Siguranța panoului depinde de contul Google: ține pornită verificarea în doi pași. Pagina nu apare în Google.
 
 ## Ce face proprietarul (o singură dată)
 
