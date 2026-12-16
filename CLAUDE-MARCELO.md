@@ -32,6 +32,13 @@ Toate au trecut la ultimul commit.
 - Google: `npm run google:configurare -- --echipa zorkmaster001s-projects --aplica` rulat. Contul panou-site@marcelo-tyres-srl.iam.gserviceaccount.com are 0 chei, doar roles/datastore.user; WIF pool „vercel” / provider „vercel-oidc” (issuer https://oidc.vercel.com/zorkmaster001s-projects) acceptă doar proiectul prj_Nng41AWbHrO9tQSA7mlAbY9tl1Bh în production.
 - Vercel (Production): GCP_WORKLOAD_PROVIDER și GCP_SERVICE_ACCOUNT setate; OIDC federation Enabled, issuer mode team.
 
+## Lansat (16 dec 2026)
+- Domeniul marcelo-tyres.eu (Namecheap, cont marcelotyresty): A @ 216.198.79.1 și 64.29.17.1, CNAME www → 5a5a538d2784639b.vercel-dns-017.com.
+- Vercel Production: ADMIN_ORIGIN și NEXT_PUBLIC_SITE_URL = https://marcelo-tyres.eu. main = producție.
+- Lanțul OIDC → Firestore verificat live: /api/admin răspunde, încă fără niciun dispozitiv înregistrat.
+- Roata din hero: `node scripts/verifica-roata.mjs <adresa>` verifică șase situații (fără WebGL, animații oprite etc.).
+- Rămâne: activarea /admin, Search Console, WhatsApp (nu adăuga 0728 290 270 în Cloud API fără coexistence, vezi ADMIN.md). Lista de mai jos e cea veche.
+
 ## Rămas
 1. Domeniul; apoi ADMIN_ORIGIN=https://domeniu în Vercel Production; NEXT_PUBLIC_SITE_URL (vezi LANSARE-SEO.md).
 2. Push + merge în main (= deploy Vercel), doar cu acordul proprietarului. Lanțul OIDC → Firestore se poate verifica abia pe producție (condiția acceptă doar environment=production): deschide /admin, apoi `npm run admin:cod`.
