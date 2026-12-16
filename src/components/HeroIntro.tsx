@@ -4,7 +4,7 @@
 
 import NextImage from "next/image";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { WheelState } from "./intro/WheelScene";
@@ -22,7 +22,9 @@ const WheelScene = dynamic(() => import("./intro/WheelScene"), { ssr: false });
       și logo-ul ies prin dreapta
    3) apoi scroll-ul derulează videoul cadru cu cadru; la final logo-ul
       din video zboară în navbar
-   Mobil / fără WebGL: roată 2D, aceeași coregrafie. Reduced motion: fără intro.
+   Fără accelerare grafică sau dacă scena 3D cade: roată 2D, aceeași coregrafie.
+   Reduced motion: fără intro, cu roata ca imagine fixă. Roata nu lipsește niciodată
+   (verificat de scripts/verifica-roata.mjs).
 ---------------------------------------------------------------- */
 
 const FRAMES = 150;
@@ -48,12 +50,28 @@ type Mode = "3d" | "2d" | "off";
 function pickMode(): Mode {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return "off";
   try {
-    if (!document.createElement("canvas").getContext("webgl2")) return "2d";
+    // fără placă video, browserul randează 3D-ul pe procesor: încărcare de ~15 s și câteva cadre
+    // pe secundă. Refuzăm varianta asta și folosim roata 2D, care merge fluid oriunde.
+    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    if (!gl) return "2d";
+    gl.getExtension("WEBGL_lose_context")?.loseContext(); // eliberăm contextul de probă
   } catch {
     return "2d";
   }
   return "3d";
 }
+
+/* Dacă bucata 3D nu se descarcă sau scena aruncă o eroare, trecem pe roata 2D
+   (altfel cădea toată pagina și ecranul de încărcare rămânea blocat). */
+class SceneGuard extends Component<{ onFail: () => void; children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFail(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
+/* centrul roții 2D în hero: pe desktop în stânga, ca roata 3D; pe telefon sus, pe mijloc */
+const hero2d = () => (innerWidth >= 1024 ? { cx: innerWidth * 0.26, cy: innerHeight * 0.52 } : { cx: innerWidth / 2, cy: innerHeight * 0.33 });
 
 export default function HeroIntro() {
   const section = useRef<HTMLElement>(null);
@@ -77,6 +95,7 @@ export default function HeroIntro() {
 
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMode(pickMode()), []);
+  const fallback = useCallback(() => setMode((m) => (m === "3d" ? "2d" : m)), []);
 
   /* ---------- încărcare cadre + derulare ---------- */
   useEffect(() => {
@@ -117,6 +136,10 @@ export default function HeroIntro() {
       cv.height = Math.round(ch * dpr);
       lastIdx = -1;
       dirty = true;
+      if (mode === "2d" && window.__mtLoaded && w2pos.current) {
+        const size = w2pos.current.offsetWidth, { cx, cy } = hero2d();
+        gsap.set(w2pos.current, { x: cx - size / 2, y: cy - size / 2, scale: 1 });
+      }
     };
     const nearest = (i: number) => {
       for (let d = 0; d < FRAMES; d++) {
@@ -150,11 +173,12 @@ export default function HeroIntro() {
       onUpdate: (s) => { p = s.progress; },
       onRefresh: (s) => { p = s.progress; },
     });
+    p = st.progress; // trecerea 3D → 2D se poate întâmpla și cu pagina deja derulată
 
     /* --- după video: ecran negru, roata trece prin fața lui și dezvăluie textul ---
        Legat de scroll (nu cronometrat): roata există doar în porțiunea asta a scenei,
        la scroll rapid doar trece mai repede, la scroll înapoi se întoarce. */
-    let wheelVisible = true;
+    let wheelVisible: boolean | null = null;
     let lastMask = "";
     const showWheel = (v: boolean) => { if (v !== wheelVisible) { wheelVisible = v; setWheelOn(v); } };
     const mask = (px: number | null) => {
@@ -198,8 +222,9 @@ export default function HeroIntro() {
       // roata 2D trece și ea prin fața textului (centrul pe mijlocul ecranului)
       if (mode === "2d" && passing && w2exit.current && w2roll.current && w2pos.current) {
         const size = w2pos.current.offsetWidth;
-        const d = (state.pass * 1.2 - 0.1) * innerWidth - innerWidth / 2;
-        w2exit.current.style.transform = `translate3d(${d}px,${innerHeight * 0.17}px,0)`;
+        const { cx, cy } = hero2d();
+        const d = (state.pass * 1.2 - 0.1) * innerWidth - cx;
+        w2exit.current.style.transform = `translate3d(${d}px,${innerHeight / 2 - cy}px,0)`;
         w2roll.current.style.transform = `rotate(${(d / (size / 2)) * (180 / Math.PI)}deg)`;
       }
       showWheel(p < HERO_OUT + 0.02 || near);
@@ -233,7 +258,7 @@ export default function HeroIntro() {
       if (!passing && w2exit.current && w2roll.current && w2pos.current) {
         const e = out * out;
         const size = w2pos.current.offsetWidth;
-        const d = e * (innerWidth / 2 + size);
+        const d = e * (innerWidth - hero2d().cx + size);
         w2exit.current.style.transform = `translate3d(${d}px,0,0)`;
         w2roll.current.style.transform = `rotate(${(d / (size / 2)) * (180 / Math.PI)}deg)`;
       }
@@ -304,11 +329,11 @@ export default function HeroIntro() {
   useEffect(() => {
     if (!mode || mode === "off") return;
     const panEl = pan.current!;
-    gsap.set(panEl, { x: innerWidth });
+    if (!window.__mtLoaded) gsap.set(panEl, { x: innerWidth });
 
     // roata 2D: rulează pe loc sub logo-ul din preloader
     let spin: gsap.core.Tween | null = null;
-    if (mode === "2d") {
+    if (mode === "2d" && !window.__mtLoaded) {
       const size = w2pos.current!.offsetWidth;
       gsap.set(w2pos.current, { x: innerWidth / 2 - size / 2, y: innerHeight * 0.6 - size / 2, scale: 0.55 });
       spin = gsap.to(w2img.current, { rotation: "+=360", duration: 0.9, ease: "none", repeat: -1 });
@@ -322,8 +347,8 @@ export default function HeroIntro() {
       if (mode === "2d") {
         spin?.kill();
         const size = w2pos.current!.offsetWidth;
-        const heroY = innerHeight * 0.33 - size / 2;
-        tl.to(w2pos.current, { y: heroY, scale: 1, duration: PAN_S + 0.2, ease: "power3.out" }, 0);
+        const { cx, cy } = hero2d();
+        tl.to(w2pos.current, { x: cx - size / 2, y: cy - size / 2, scale: 1, duration: PAN_S + 0.2, ease: "power3.out" }, 0);
         // rotația urmează distanța parcursă de „cameră”
         const turns = (innerWidth * 1.1) / (size / 2) * (180 / Math.PI);
         tl.to(w2img.current, { rotation: `+=${turns}`, duration: PAN_S + 0.2, ease: "power3.out" }, 0);
@@ -365,10 +390,13 @@ export default function HeroIntro() {
   // reduced motion: fără intro, doar un hero static (păstrează și H1-ul paginii)
   if (mode === "off")
     return (
-      <section id="acasa" aria-label="Marcelo Tyres" className="relative grid min-h-[70svh] place-content-center bg-[#141618] px-6 pt-24 pb-16 text-center">
+      <section id="acasa" aria-label="Marcelo Tyres" className="relative grid min-h-[78svh] place-content-center place-items-center gap-10 bg-[#141618] px-6 pt-24 pb-16 text-center lg:grid-cols-[auto_auto] lg:gap-[7vw]">
+        <NextImage src="/img/brand/wheel-3d.webp" alt="Roată de utilaj greu cu jantă galbenă" width={943} height={977} preload sizes="(min-width: 1024px) 32vw, 60vw" className="h-auto w-[min(280px,60vw)] lg:w-[min(480px,32vw)]" />
+        <div>
         <h1 className="sr-only">Marcelo Tyres SRL: anvelope OTR, agricole și reșapare camion</h1>
         <NextImage src="/img/logo-lg.webp" alt="Sigla Marcelo Tyres" width={1100} height={400} preload sizes="(min-width: 605px) 520px, 86vw" className="mx-auto h-auto w-[min(520px,86vw)]" />
         <p className="label mt-6 text-white/70">Anvelope OTR · Agricole · Reșapare camion</p>
+        </div>
       </section>
     );
 
@@ -415,11 +443,13 @@ export default function HeroIntro() {
         style={{ zIndex: front ? 401 : 90, visibility: wheelOn ? "visible" : "hidden" }}
       >
         {mode === "3d" && (
-          <WheelScene state={state} active={wheelOn} onReady={() => dispatchEvent(new Event("mt:scene"))} />
+          <SceneGuard onFail={fallback}>
+            <WheelScene state={state} active={wheelOn} onReady={() => dispatchEvent(new Event("mt:scene"))} onFail={fallback} />
+          </SceneGuard>
         )}
         {mode === "2d" && (
           <div ref={w2exit} className="absolute inset-0">
-            <div ref={w2pos} className="absolute top-0 left-0 w-[min(46vw,210px)] will-change-transform">
+            <div ref={w2pos} className="absolute top-0 left-0 w-[min(46vw,210px)] will-change-transform lg:w-[min(31vw,56vh,440px)]">
               <div ref={w2roll}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img ref={w2img} src="/img/brand/wheel-2d.webp" alt="Roată de utilaj" aria-hidden="true" width={336} height={336} className="h-auto w-full drop-shadow-[0_26px_30px_rgba(0,0,0,.7)]" />

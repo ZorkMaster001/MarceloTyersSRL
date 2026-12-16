@@ -442,9 +442,29 @@ function Rig({ state }: { state: WheelState }) {
   );
 }
 
-export default function WheelScene({ state, active, onReady }: { state: WheelState; active: boolean; onReady?: () => void }) {
+/* Placa video poate reseta contextul WebGL (driver, memorie, laptop trezit din sleep):
+   canvas-ul rămâne gol, deci anunțăm părintele să treacă pe roata 2D. */
+function ContextGuard({ onLost }: { onLost: () => void }) {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    const el = gl.domElement;
+    el.addEventListener("webglcontextlost", onLost);
+    return () => el.removeEventListener("webglcontextlost", onLost);
+  }, [gl, onLost]);
+  return null;
+}
+
+const START_MS = 5000; // atât are scena la dispoziție ca să pornească după descărcare
+
+export default function WheelScene({ state, active, onReady, onFail }: { state: WheelState; active: boolean; onReady?: () => void; onFail: () => void }) {
   // DPR plafonat; scade automat dacă dispozitivul nu ține pasul
   const [dpr, setDpr] = useState(1.5);
+  const started = useRef(false);
+  // crearea renderer-ului e asincronă: o eroare acolo nu ajunge la SceneGuard, doar nu mai pornește
+  useEffect(() => {
+    const t = setTimeout(() => { if (!started.current) onFail(); }, START_MS);
+    return () => clearTimeout(t);
+  }, [onFail]);
   return (
     <Canvas
       dpr={dpr}
@@ -454,12 +474,14 @@ export default function WheelScene({ state, active, onReady }: { state: WheelSta
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
+        started.current = true;
         onReady?.();
       }}
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
       aria-hidden="true"
     >
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.5)} flipflops={3} onFallback={() => setDpr(1)} />
+      <ContextGuard onLost={onFail} />
       <Rig state={state} />
     </Canvas>
   );
