@@ -36,6 +36,12 @@ const FIELD_QA: QA = [
 ];
 
 // întrebările de pe prima pagină
+export const HOME_SEO = {
+  title: "Anvelope OTR, agricole și reșapare camion | Marcelo Tyres",
+  description:
+    "Marcelo Tyres oferă anvelope OTR și agricole, reșapare pentru camion și service pe teren. Contactează echipa din Techirghiol sau Abrud pentru livrare și montaj.",
+};
+
 export const HOME_QA: QA[] = [
   ["Ce dimensiuni de anvelope de camion reșapați?", "Reșapăm anvelope de camion în toate dimensiunile. Spune-ne dimensiunea (o găsești pe flancul anvelopei, de ex. 315/80 R22.5) și îți confirmăm imediat."],
   ["Aveți anvelope OTR second hand pe stoc?", "Da, avem în permanență anvelope OTR și agricole second hand, verificate înainte de vânzare. Stocul se schimbă des, așa că întreabă-ne de dimensiunea de care ai nevoie."],

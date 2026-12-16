@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 import { canonicalOrigin } from "./src/lib/domain";
+import { SLUGS } from "./src/lib/pages";
+
+/* Aplicațiile care fac previzualizarea linkurilor. Motoarele de căutare NU sunt aici. */
+const PREVIEW_APPS = {
+  type: "header" as const,
+  key: "user-agent",
+  value: ".*(?:WhatsApp|facebookexternalhit|Facebot|TelegramBot|Twitterbot|LinkedInBot|Slackbot|Discordbot|SkypeUriPreview|Viber).*",
+};
 
 /* Cache pentru fișierele din public/: înainte veneau cu max-age=0, deci browserul le
    reverifica la fiecare vizită. Fișierele nu au hash în nume, așa că nu le marcăm
@@ -26,9 +34,21 @@ const nextConfig: NextConfig = {
     return [alias.replaceAll(".", "\\."), ".+\\.vercel\\.app"].map((host) => ({
       source: "/:path*",
       has: [{ type: "host" as const, value: host }],
+      // previzualizările nu urmează mereu redirectul spre alt domeniu, deci primesc direct răspunsul
+      missing: [PREVIEW_APPS],
       destination: canonicalOrigin + "/:path*",
       permanent: true,
     }));
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", has: [PREVIEW_APPS], destination: "/api/share/acasa" },
+        ...SLUGS.map((s) => ({ source: "/" + s, has: [PREVIEW_APPS], destination: "/api/share/" + s })),
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
   async headers() {
     return [
