@@ -11,9 +11,10 @@ import {
   Plus,
   Search,
   Send,
+  Sparkles,
   UserRound,
 } from "lucide-react";
-import { formatPhone, type Message } from "@/lib/desk/model";
+import { formatPhone, statuses, type Message, type Status } from "@/lib/desk/model";
 import type { Store } from "./Desk";
 import { api, Avatar, Empty, StageBadge, full, matches, openOrders, when } from "./parts";
 import { OrderEditor } from "./Orders";
@@ -44,11 +45,13 @@ const tickLabel: Record<string, string> = {
 export default function Inbox({ s, phone }: { s: Store; phone: string }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"toate" | "raspuns" | "comenzi">("toate");
+  const [status, setStatus] = useState<Status | "">("");
   const withOrders = useMemo(() => new Set(openOrders(s.orders).map((o) => o.phone)), [s.orders]);
   const list = s.contacts.filter((c) => {
     if (!c.lastAt) return false;
     if (filter === "raspuns" && !c.waiting) return false;
     if (filter === "comenzi" && !withOrders.has(c.phone)) return false;
+    if (status && (c.status || "Nou") !== status) return false;
     return matches(query, c.name, c.company, c.last, c.phone);
   });
   const current = phone ? s.byPhone.get(phone) : undefined;
@@ -78,6 +81,15 @@ export default function Inbox({ s, phone }: { s: Store; phone: string }) {
             </button>
           ))}
         </div>
+        <label className="mtSortRow">
+          <span>Statut</span>
+          <select aria-label="Filtru statut" value={status} onChange={(e) => setStatus(e.target.value as Status | "")}>
+            <option value="">Toate</option>
+            {statuses.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
+        </label>
         <div className="mtList">
           {list.map((c) => (
             <button
@@ -90,6 +102,7 @@ export default function Inbox({ s, phone }: { s: Store; phone: string }) {
               <span>
                 <b>{c.name}</b>
                 <span>{c.last}</span>
+                {c.status && c.status !== "Nou" && <em className="mtPill fit">{c.status}</em>}
               </span>
               <time>{when(c.lastAt || 0, s.now)}</time>
               {c.waiting ? <i className="dot" aria-label="De răspuns" /> : null}
@@ -186,6 +199,33 @@ function Thread({ s, phone }: { s: Store; phone: string }) {
             <UserRound size={18} />
           </button>
         </header>
+        <div className="mtStatusBar">
+          <div className="mtChips scroll" role="group" aria-label="Statutul clientului">
+            {statuses.map((x) => (
+              <button
+                key={x}
+                aria-pressed={(c.status || "Nou") === x}
+                onClick={() => void s.act("contact.status", { phone, status: x }, "Statut: " + x)}
+              >
+                {x}
+              </button>
+            ))}
+          </div>
+          {c.ai?.summary && c.ai.at === c.lastin && (
+            <p className="mtAi">
+              <Sparkles size={15} />
+              <span>
+                {c.ai.summary}
+                {c.statusBy === "ai" && <small> · statut ales de AI, îl poți schimba</small>}
+              </span>
+              {allowed && c.ai.reply && c.waiting ? (
+                <button className="mtGhost" onClick={() => setDraft(c.ai!.reply)}>
+                  Folosește răspunsul propus
+                </button>
+              ) : null}
+            </p>
+          )}
+        </div>
         <div
           ref={box}
           className="mtChat"

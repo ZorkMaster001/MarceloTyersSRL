@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { LOCATIONS, NAV, PHONE, PHONE_DISPLAY, PHONE_SHORT, waLink } from "@/lib/site";
+import { COMPANY, LOCATIONS, NAV, PHONE, PHONE_DISPLAY, PHONE_SHORT, waLink } from "@/lib/site";
 import { PhoneIcon, WaIcon } from "./Icons";
 
 const SERVICES = [
@@ -120,10 +120,13 @@ export default function Footer() {
         </div>
       </div>
 
-      <details className="wrap py-5 text-sm text-mute">
-        <summary className="cursor-pointer text-white">Cum folosim datele de contact și statisticile</summary>
-        <p className="mt-3 max-w-3xl">Marcelo Tyres SRL numără afișările paginilor și apăsările pe butoanele de telefon și WhatsApp, fără identificatori de vizitator în statistici. Formularul pregătește mesajul în WhatsApp. Când îl trimiți, echipa poate vedea numele de profil, numărul, mesajul și informațiile despre comandă pentru a răspunde și a organiza livrarea. Pentru întrebări sau solicitări privind datele tale, sună la {PHONE_SHORT}.</p>
-      </details>
+      {/* identificarea firmei: Legea 365/2002, art. 5 */}
+      <p className="wrap pb-6 text-[13px] leading-relaxed text-mute">
+        {COMPANY.legal} · CUI {COMPANY.cui} · Reg. Com. {COMPANY.reg} · Sediu: {LOCATIONS[0].street}, {LOCATIONS[0].city}, {LOCATIONS[0].county}
+        <br />
+        <Image src="/img/brand/cookie.webp" alt="" sizes="22px" width={599} height={640} className="mr-1.5 inline-block h-[22px] w-auto align-[-6px]" />
+        Site-ul nu folosește cookie-uri. <Link href="/confidentialitate" className="underline underline-offset-4 hover:text-white">Cum folosim datele tale</Link>
+      </p>
 
       {/* wordmark mare, decupat jos */}
       <div aria-hidden="true" className="pointer-events-none hidden overflow-hidden sm:block">
@@ -144,7 +147,6 @@ export default function Footer() {
         </span>
         <span className="flex items-center gap-5">
           <a className="hover:text-white" href="https://anpc.ro" target="_blank" rel="noopener">ANPC</a>
-          <a className="hover:text-white" href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener">SOL</a>
           <a className="flex items-center gap-1.5 text-white/60 hover:text-white" href="#sus">
             Sus
             <svg viewBox="0 0 24 24" className="size-3.5 fill-none stroke-current [stroke-width:2.4]" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>

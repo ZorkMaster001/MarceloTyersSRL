@@ -28,6 +28,8 @@ export const LOCATIONS = [
 export const SITE_URL = canonicalOrigin ??
   (process.env.VERCEL_URL ? "https://" + process.env.VERCEL_URL : "http://localhost:3000");
 export const SITE_NAME = "Marcelo Tyres SRL";
+/* Datele de identificare cerute de Legea 365/2002, art. 5 (din registrul public, confirmate cu firma). */
+export const COMPANY = { legal: "MARCELO TYRES SRL", cui: "16697703", reg: "J13/7309/2004" };
 export const abs = (path: string) => `${SITE_URL}${path}`;
 
 // link-uri reale (fără #), bune pentru SEO

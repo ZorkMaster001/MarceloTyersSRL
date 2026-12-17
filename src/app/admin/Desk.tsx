@@ -42,6 +42,7 @@ export type Store = {
   leads: Lead[];
   byPhone: Map<string, Contact>;
   wa: Sync["wa"];
+  ai: boolean;
   today: string;
   now: number;
   go: (view: View, id?: string, replace?: boolean) => void;
@@ -62,6 +63,7 @@ export default function Desk() {
   const [orders, setOrders] = useState<Map<string, Order>>(new Map());
   const [leads, setLeads] = useState<Map<string, Lead>>(new Map());
   const [wa, setWa] = useState<Sync["wa"]>({ ready: false, connected: false });
+  const [ai, setAi] = useState(false);
   const [today, setToday] = useState("");
   const [route, setRoute] = useState<{ view: View; id: string }>({ view: "acasa", id: "" });
   const [offline, setOffline] = useState(false);
@@ -113,6 +115,7 @@ export default function Desk() {
           return next;
         });
         setWa(r.wa);
+        setAi(r.ai);
         setToday(r.today);
         since.current = r.at;
         if (r.full) lastFull.current = Date.now();
@@ -240,6 +243,7 @@ export default function Desk() {
     leads: leadList,
     byPhone: contacts,
     wa,
+    ai,
     today,
     now,
     go,

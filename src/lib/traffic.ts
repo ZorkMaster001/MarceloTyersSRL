@@ -1,12 +1,19 @@
+// Nimic nu se salvează pe dispozitivul vizitatorului (nici cookie, nici sessionStorage): lista stă
+// doar în memoria paginii deschise. De aceea site-ul nu are nevoie de banner de acord.
+// Dacă se adaugă vreodată Google Analytics, Meta Pixel, hărți sau video încorporate, trebuie
+// întâi un acord real, cu scripturile blocate până la „Accept”.
+const seen = new Set<string>();
+
 export function track(event: "view" | "whatsapp" | "call") {
-  if (navigator.doNotTrack === "1") return;
-  // o afișare pe pagină per sesiune de navigare: cifre mai oneste și mai puține scrieri
+  const gpc = (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl;
+  if (navigator.doNotTrack === "1" || gpc) return;
+  // o afișare pe pagină per vizită, fără reîncărcări: cifre mai oneste și mai puține scrieri
   if (event === "view") {
-    try {
-      const key = "mt-v:" + location.pathname;
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, "1");
-    } catch {}
+    const nav = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    const reload = !seen.size && nav?.type === "reload";
+    if (seen.has(location.pathname)) return;
+    seen.add(location.pathname);
+    if (reload) return;
   }
   void fetch("/api/traffic", {
     method: "POST",

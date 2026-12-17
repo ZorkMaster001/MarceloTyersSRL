@@ -1894,3 +1894,38 @@
   align-items: center;
   gap: 8px;
 }
+
+/* statutul clientului și propunerea AI */
+.mtStatusBar {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line2);
+  min-width: 0;
+}
+.mtStatusPick {
+  margin: 0 0 14px;
+}
+.mtAi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.mtAi svg {
+  color: var(--yellow);
+  flex: none;
+}
+.mtAi > span {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mtAi small {
+  color: var(--mute);
+}
+.mtPill.fit {
+  justify-self: start;
+  margin-top: 4px;
+}

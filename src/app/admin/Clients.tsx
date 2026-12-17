@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { ChevronLeft, MessageCircle, Phone, Plus, Search, Trash2, UserPlus, Users } from "lucide-react";
-import { formatPhone, normalizePhone, openStages, type Contact } from "@/lib/desk/model";
+import { formatPhone, normalizePhone, openStages, statuses, type Contact, type Status } from "@/lib/desk/model";
 import type { Store } from "./Desk";
 import { Avatar, Empty, StageBadge, full, lei, matches, when } from "./parts";
 import { OrderEditor } from "./Orders";
@@ -11,6 +11,7 @@ type Sort = "recent" | "nume" | "valoare";
 export default function Clients({ s, phone }: { s: Store; phone: string }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"toti" | "deschise" | "fara">("toti");
+  const [status, setStatus] = useState<Status | "">("");
   const [sort, setSort] = useState<Sort>("recent");
   const stats = useMemo(() => {
     const m = new Map<string, { open: number; count: number; value: number }>();
@@ -30,6 +31,7 @@ export default function Clients({ s, phone }: { s: Store; phone: string }) {
       const st = stats.get(c.phone);
       if (filter === "deschise" && !st?.open) return false;
       if (filter === "fara" && st?.count) return false;
+      if (status && (c.status || "Nou") !== status) return false;
       if (tag && !(c.tags || []).includes(tag)) return false;
       return matches(query, c.name, c.company, c.city, c.address, c.note, (c.tags || []).join(" "), c.phone);
     })
@@ -81,6 +83,12 @@ export default function Clients({ s, phone }: { s: Store; phone: string }) {
         </div>
         <div className="mtSortRow">
           <span>{list.length} clienți</span>
+          <select aria-label="Filtru statut" value={status} onChange={(e) => setStatus(e.target.value as Status | "")}>
+            <option value="">Orice statut</option>
+            {statuses.map((x) => (
+              <option key={x}>{x}</option>
+            ))}
+          </select>
           <select aria-label="Sortare" value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
             <option value="recent">Activitate recentă</option>
             <option value="nume">Nume A–Z</option>
@@ -103,6 +111,7 @@ export default function Clients({ s, phone }: { s: Store; phone: string }) {
                   <span>{[c.company, c.city].filter(Boolean).join(" · ") || formatPhone(c.phone)}</span>
                 </span>
                 <span className="mtRight">
+                  {c.status && c.status !== "Nou" && <em className="mtPill">{c.status}</em>}
                   {st?.open ? <em className="mtPill">{st.open} deschise</em> : null}
                   {st?.value ? <small>{lei(st.value)}</small> : null}
                 </span>
@@ -196,6 +205,15 @@ function Profile({ s, c }: { s: Store; c?: Contact }) {
           <span>
             <b>{c.lastin ? when(c.lastin, s.now) : "—"}</b> ultimul mesaj
           </span>
+        </div>
+      )}
+      {c && (
+        <div className="mtChips scroll mtStatusPick" role="group" aria-label="Statutul clientului">
+          {statuses.map((x) => (
+            <button key={x} type="button" aria-pressed={(c.status || "Nou") === x} onClick={() => void s.act("contact.status", { phone: c.phone, status: x }, "Statut: " + x)}>
+              {x}
+            </button>
+          ))}
         </div>
       )}
       <form

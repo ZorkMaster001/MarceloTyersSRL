@@ -16,6 +16,10 @@ export const openStages: readonly Stage[] = [
   "În livrare",
 ];
 
+// Unde e omul în relația cu firma. Alegerea făcută în panou are mereu prioritate față de AI.
+export const statuses = ["Nou", "Interesat", "Client", "Nu e interesat", "Altceva"] as const;
+export type Status = (typeof statuses)[number];
+
 export type Contact = {
   phone: string; // doar cifre, cu prefixul țării (ex. 40728290270)
   name: string; // numele ales în panou; rămâne la mesajele noi
@@ -33,6 +37,9 @@ export type Contact = {
   lastAt?: number;
   waiting: number; // 1 = ultimul mesaj e al clientului, fără răspuns
   deleted?: boolean;
+  status?: Status;
+  statusBy?: "om" | "ai" | "comanda";
+  ai?: { summary: string; reply: string; at: number }; // at = mesajul citit
 };
 
 export type Order = {
@@ -87,6 +94,7 @@ export type Sync = {
   leads: Lead[];
   at: number; // momentul serverului; clientul îl trimite înapoi ca „since”
   full: boolean;
+  ai: boolean; // citirea automată a mesajelor e pornită
   wa: { ready: boolean; connected: boolean };
   today: string;
 };

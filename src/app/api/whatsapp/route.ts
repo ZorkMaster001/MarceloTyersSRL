@@ -1,4 +1,6 @@
 import { createHmac } from "node:crypto";
+import { after } from "next/server";
+import { readConversation } from "@/lib/desk/ai";
 import { heartbeat, storeMessage, updateReceipt } from "@/lib/desk/messages";
 import { origin, equal, raw } from "@/lib/desk/db";
 import { verifyToken } from "@/lib/desk/meta";
@@ -39,6 +41,7 @@ export async function POST(req: Request) {
     if (payload.object !== "whatsapp_business_account")
       return new Response(null, { status: 400 });
     let ours = false;
+    const fresh = new Map<string, number>();
     for (const entry of payload.entry || [])
       for (const change of entry.changes || []) {
         const v = change.value;
@@ -89,6 +92,7 @@ export async function POST(req: Request) {
             { id: m.id, phone: m.from, body, at, outgoing: 0, state: "Primit" },
             profile,
           );
+          fresh.set(m.from, Math.max(at, fresh.get(m.from) || 0));
         }
         for (const s of v.statuses || []) {
           if (["sent", "delivered", "read", "failed"].includes(s.status))
@@ -96,6 +100,11 @@ export async function POST(req: Request) {
         }
       }
     if (ours) await heartbeat().catch(() => {});
+    // după răspunsul către Meta, ca sortarea să nu întârzie confirmarea primirii
+    if (fresh.size)
+      after(async () => {
+        for (const [phone, at] of fresh) await readConversation(phone, at).catch(() => {});
+      });
     return new Response("OK");
   } catch {
     // 503 = Meta reîncearcă mai târziu; nimic nu se pierde

@@ -19,10 +19,12 @@ import {
   origin,
   raw,
 } from "@/lib/desk/db";
+import { aiReady } from "@/lib/desk/ai";
 import { check, configured, send, settings, verifyToken } from "@/lib/desk/meta";
 import {
   normalizePhone,
   stages,
+  statuses,
   type Contact,
   type Lead,
   type Order,
@@ -69,6 +71,14 @@ async function purgeLeads(now: number) {
   const batch = db().batch();
   old.docs.forEach((d) => batch.delete(d.ref));
   await batch.commit();
+}
+// O comandă confirmată face omul „Client”, dacă nu a ales cineva altceva în panou.
+async function becomesClient(phone: string, c: Contact, stage: Stage, now: number) {
+  if (!["Confirmat", "În livrare", "Livrat"].includes(stage) || c.statusBy === "om" || c.status === "Client") return;
+  await db()
+    .collection("contacts")
+    .doc(phone)
+    .update({ status: "Client", statusBy: "comanda", updated: now });
 }
 const leadId = (v: unknown) => (typeof v === "string" && /^[a-f0-9]{32}$/.test(v) ? v : "");
 
@@ -123,6 +133,7 @@ export async function POST(req: Request) {
             .filter((l) => !full || !l.deleted),
           at: now,
           full,
+          ai: aiReady(),
           wa: await wa(),
           today: day(now),
         });
@@ -207,6 +218,16 @@ export async function POST(req: Request) {
         return result({ ok: true, phone });
       }
 
+      case "contact.status": {
+        const phone = normalizePhone(data.phone);
+        if (!phone || !statuses.includes(data.status)) return result({}, 400);
+        await db()
+          .collection("contacts")
+          .doc(phone)
+          .update({ status: data.status, statusBy: "om", updated: now });
+        return result({ ok: true });
+      }
+
       case "contact.done": {
         const phone = normalizePhone(data.phone);
         if (!phone) return result({}, 400);
@@ -271,6 +292,7 @@ export async function POST(req: Request) {
         if (!id) {
           const ref = db().collection("orders").doc();
           await ref.create({ ...fields, created: now, history: [{ at: now, stage }] });
+          await becomesClient(phone, contact.data() as Contact, stage, now);
           return result({ ok: true, id: ref.id });
         }
         const ref = db().collection("orders").doc(id);
@@ -286,6 +308,7 @@ export async function POST(req: Request) {
                 : [...(old.history || []), { at: now, stage }].slice(-30),
           });
         });
+        await becomesClient(phone, contact.data() as Contact, stage, now);
         return result({ ok: true, id });
       }
 

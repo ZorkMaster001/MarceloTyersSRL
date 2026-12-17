@@ -3,7 +3,7 @@ import { Archivo } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
 import JsonLd from "@/components/JsonLd";
 import Header from "@/components/Header";
-import { LOCATIONS, PHONE, SITE_NAME, SITE_URL, abs } from "@/lib/site";
+import { COMPANY, LOCATIONS, PHONE, SITE_NAME, SITE_URL, abs } from "@/lib/site";
 import { canonicalOrigin } from "@/lib/domain";
 import "./globals.css";
 
@@ -62,7 +62,8 @@ const jsonLd = {
       "@type": "Organization",
       "@id": ORG,
       name: SITE_NAME,
-      legalName: "MARCELO TYRES SRL",
+      legalName: COMPANY.legal,
+      taxID: COMPANY.cui,
       url: abs("/"),
       logo: abs("/img/logo-180.png"),
       image: abs("/img/og-v2.jpg"),
