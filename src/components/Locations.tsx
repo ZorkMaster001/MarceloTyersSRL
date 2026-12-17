@@ -24,7 +24,7 @@ export default function Locations() {
             <RoMap compact className="w-[138px] shrink-0 sm:w-[170px] lg:hidden" />
           </div>
           <Reveal as="p" className="lead mt-5 max-w-[46ch] text-gray">
-            Ne găsești la Techirghiol, în județul Constanța, și la Abrud, în județul Alba. Iar dacă utilajul nu poate veni la noi, venim noi la el.
+            Ne găsești în județul Constanța și în județul Alba. Iar dacă utilajul nu poate veni la noi, venim noi la el.
           </Reveal>
           <Reveal className="mt-8 hidden max-w-[400px] lg:block">
             <RoMap />
@@ -43,13 +43,13 @@ export default function Locations() {
 
                   {/* harta locației */}
                   <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-paper-2 shadow-[0_14px_30px_-14px_rgba(0,0,0,.55)] ring-2 ring-white/90 sm:aspect-auto sm:min-h-[210px]">
-                    <MapEmbed title={`Hartă ${l.city}: ${addr}`} query={`${addr}, România`} city={l.city} />
+                    <MapEmbed title={`Hartă ${l.city}: ${addr}`} query={`${addr}, România`} city={l.county.replace("jud. ", "")} />
                   </div>
 
                   <div className="flex flex-col rounded-xl bg-white/55 p-5 shadow-[0_14px_30px_-18px_rgba(0,0,0,.45)] ring-1 ring-white/50 backdrop-blur-[3px] sm:p-6">
                     <span className="label text-[11px] text-brand-red">{l.tag}</span>
-                    <h3 className="heading mt-2 text-[28px] leading-none">{l.city}</h3>
-                    <address className="mt-2 text-[15.5px] not-italic text-gray">{l.street}, {l.county}</address>
+                    <h3 className="heading mt-2 text-[28px] leading-none">{l.county.replace("jud. ", "")}</h3>
+                    <address className="mt-2 text-[15.5px] not-italic text-gray">{l.street}, {l.city}</address>
                     <div className="mt-auto flex flex-wrap gap-2 pt-5">
                       <a
                         href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr + ", România")}`}

@@ -25,7 +25,7 @@ export default function MapEmbed({ query, title, city }: { query: string; title:
       <svg viewBox="0 0 24 24" className="relative mx-auto size-9 fill-accent stroke-text [stroke-width:1.6] drop-shadow-[0_6px_8px_rgba(0,0,0,.25)] transition-transform duration-300 group-hover:-translate-y-1" aria-hidden="true">
         <path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" strokeLinejoin="round" /><circle cx="12" cy="9.5" r="2.4" className="fill-text" />
       </svg>
-      <span className="relative text-[15px] font-semibold text-text">Arată harta din {city}</span>
+      <span className="relative text-[15px] font-semibold text-text">Arată harta · {city}</span>
       <span className="relative text-[12px] leading-snug text-gray">Se încarcă de la Google Maps</span>
     </button>
   );
