@@ -53,7 +53,7 @@ const SECTIONS: { t: string; p: string[]; list?: string[]; cookie?: true }[] = [
   {
     t: "Cookie-uri și statistici",
     cookie: true,
-    p: ["Site-ul public nu salvează cookie-uri și nu te urmărește. De aceea nota de la prima vizită este doar o informare, nu o cerere de acord. Browserul tău reține doar că ai închis nota sau mesajul de întâmpinare, ca să nu le mai vezi. Hărțile Google se încarcă doar dacă apeși „Arată harta”: abia atunci browserul tău contactează Google, care poate salva propriile cookie-uri. Numărăm doar totaluri: câte afișări are o pagină și câte apăsări au butoanele de telefon și WhatsApp, fără să salvăm adresa IP. Dacă ai pornit „Do Not Track” sau „Global Privacy Control” în browser, nu te numărăm deloc."],
+    p: ["Site-ul public nu salvează cookie-uri și nu te urmărește. De aceea nota de la prima vizită este doar o informare, nu o cerere de acord. Browserul tău reține doar că ai închis nota sau mesajul de întâmpinare, ca să nu le mai vezi. Hărțile de pe site sunt imagini proprii, deci nu contactează niciun serviciu de hărți. Google Maps se deschide doar dacă apeși pe hartă sau pe „Indicații rutiere”, într-o pagină separată, cu regulile Google. Numărăm doar totaluri: câte afișări are o pagină și câte apăsări au butoanele de telefon și WhatsApp, fără să salvăm adresa IP. Dacă ai pornit „Do Not Track” sau „Global Privacy Control” în browser, nu te numărăm deloc."],
   },
   {
     t: "Drepturile tale",
