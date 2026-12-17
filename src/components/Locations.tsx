@@ -23,7 +23,7 @@ export default function Locations() {
             <RoMap compact className="w-[138px] shrink-0 sm:w-[170px] lg:hidden" />
           </div>
           <Reveal as="p" className="lead mt-5 max-w-[46ch] text-gray">
-            Ne găsești la Techirghiol și la Abrud. Iar dacă utilajul nu poate veni la noi, venim noi la el.
+            Ne găsești la Techirghiol, în județul Constanța, și la Abrud, în județul Alba. Iar dacă utilajul nu poate veni la noi, venim noi la el.
           </Reveal>
           <Reveal className="mt-8 hidden max-w-[400px] lg:block">
             <RoMap />

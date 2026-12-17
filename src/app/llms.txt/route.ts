@@ -1,5 +1,6 @@
 import { HOME_QA, PAGES, SLUGS } from "@/lib/pages";
 import { LOCATIONS, PHONE_DISPLAY, SITE_NAME, abs } from "@/lib/site";
+import { JUDETE, ZONE_PAGES, ZONE_SLUGS } from "@/lib/zone";
 
 /* /llms.txt: rezumat al site-ului pentru asistenții AI (standardul llmstxt.org). */
 export function GET() {
@@ -21,6 +22,11 @@ ${LOCATIONS.map((l) => `- ${l.tag}: ${l.street}, ${l.city}, ${l.county}`).join("
 ## Servicii, firmă și locații
 - [Prima pagină](${abs("/")}): anvelope OTR și agricole, reșapare camion și intervenții pe teren
 ${pages}
+
+## Orașe în care livrăm (pagini dedicate)
+${ZONE_SLUGS.map((s) => `- [${ZONE_PAGES[s].title}](${abs("/" + s)})`).join("\n")}
+
+Județe acoperite: ${JUDETE.join(", ")}.
 
 ## Întrebări frecvente
 ${faq}

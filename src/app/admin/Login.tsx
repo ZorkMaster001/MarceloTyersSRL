@@ -100,6 +100,7 @@ export default function Login({ onIn }: { onIn: () => Promise<void> }) {
         </p>
         {!setup && (
           // navigare completă, nu <Link>: ruta trimite spre Google
+          // eslint-disable-next-line @next/next/no-html-link-for-pages
           <a className="gold" href="/api/admin/google">
             <LogIn size={18} /> Intră cu Google <ArrowRight size={18} />
           </a>

@@ -5,8 +5,10 @@ import { spawnSync } from "node:child_process";
 const origin = "https://marcelo.example";
 // /confidentialitate e intenționat noindex și în afara sitemap-ului
 const routes = ["/", ...readdirSync("src/app", { withFileTypes: true })
-  .filter((entry) => !["admin", "confidentialitate"].includes(entry.name) && entry.isDirectory() && readdirSync("src/app/" + entry.name).includes("page.tsx"))
-  .map((entry) => "/" + entry.name)];
+  .filter((entry) => !["admin", "confidentialitate", "[zona]"].includes(entry.name) && entry.isDirectory() && readdirSync("src/app/" + entry.name).includes("page.tsx"))
+  .map((entry) => "/" + entry.name),
+  // paginile pe orașe (src/lib/zone.ts), servite de ruta [zona]
+  ...[...readFileSync("src/lib/zone.ts", "utf8").matchAll(/^  Z\("([a-z-]+)"/gm)].map((m) => "/anvelope-otr-" + m[1])];
 const canonical = (path) => path === "/" ? origin : origin + path;
 const artifact = (file) => readFileSync(".next/server/app/" + file, "utf8");
 

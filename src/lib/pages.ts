@@ -28,7 +28,7 @@ const PRICE_QA: QA = [
 ];
 const WHERE_QA: QA = [
   "Unde vă găsim?",
-  "Sediul este în Techirghiol, jud. Constanța (Str. Alunului nr. 2), iar punctul de lucru în Abrud, jud. Alba (Str. Decebal nr. 11). Livrăm și montăm în toată țara.",
+  "Sediul este în Techirghiol, jud. Constanța (Str. Avram Iancu nr. 4), iar punctul de lucru în Abrud, jud. Alba (Str. Decebal nr. 11). Livrăm și montăm în toată țara.",
 ];
 const FIELD_QA: QA = [
   "Puteți veni la utilaj, pe șantier sau în carieră?",
@@ -39,7 +39,7 @@ const FIELD_QA: QA = [
 export const HOME_SEO = {
   title: "Anvelope OTR, agricole și reșapare camion | Marcelo Tyres",
   description:
-    "Marcelo Tyres oferă anvelope OTR și agricole, reșapare pentru camion și service pe teren. Contactează echipa din Techirghiol sau Abrud pentru livrare și montaj.",
+    "Anvelope OTR și agricole noi, second hand și reșapate, reșapare camion și service la utilaj. Livrare și montaj în toată România. Sună la 0728 290 270.",
 };
 
 export const HOME_QA: QA[] = [
@@ -48,13 +48,13 @@ export const HOME_QA: QA[] = [
   ["Puteți veni la utilaj, pe șantier sau în carieră?", "Da. Facem livrare cu transport propriu și intervenții de montaj și service direct la locul de muncă. Spune-ne locația și utilajul."],
   ["De unde știu dacă anvelopa mea merită reșapată?", "Totul depinde de starea carcasei. O inspectăm și îți spunem sincer dacă merită reșapată, reparată sau înlocuită. Alegi varianta cea mai economică."],
   ["Cum aflu prețul?", "Cel mai rapid: sună-ne sau trimite pe WhatsApp dimensiunea și, dacă poți, o poză cu anvelopa. Revenim cu prețul cât mai repede."],
-  ["Unde vă găsim?", "Sediul este în Techirghiol, jud. Constanța (Str. Alunului nr. 2), iar punctul de lucru în Abrud, jud. Alba (Str. Decebal nr. 11). Livrăm în toată țara."],
+  ["Unde vă găsim?", "Sediul este în Techirghiol, jud. Constanța (Str. Avram Iancu nr. 4), iar punctul de lucru în Abrud, jud. Alba (Str. Decebal nr. 11). Livrăm în toată țara."],
 ];
 
 export const PAGES = {
   "anvelope-otr-agricole": {
     slug: "anvelope-otr-agricole",
-    lastModified: "2026-12-14",
+    lastModified: "2026-12-17",
     crumb: "Anvelope OTR și agricole",
     title: "Anvelope OTR și agricole pentru utilaje",
     description:
@@ -100,9 +100,9 @@ export const PAGES = {
 
   "anvelope-otr-second-hand": {
     slug: "anvelope-otr-second-hand",
-    lastModified: "2026-12-14",
+    lastModified: "2026-12-17",
     crumb: "Anvelope OTR second hand",
-    title: "Anvelope OTR second hand verificate",
+    title: "Anvelope OTR second hand verificate, pe stoc",
     description:
       "Cauți anvelope OTR second hand pentru încărcător, dumper sau tractor? Verificăm anvelopele înainte de vânzare. Cere stocul pe dimensiunea utilajului tău.",
     kicker: "Stoc OTR",
@@ -143,7 +143,7 @@ export const PAGES = {
 
   "resapare-anvelope-camion": {
     slug: "resapare-anvelope-camion",
-    lastModified: "2026-12-14",
+    lastModified: "2026-12-17",
     crumb: "Reșapare anvelope",
     title: "Reșapare anvelope camion și OTR",
     description:
@@ -170,6 +170,13 @@ export const PAGES = {
         ],
       },
       {
+        h: "Două profile: de șosea și on/off",
+        p: [
+          "Reșapăm anvelopele de camion cu două tipuri de profil. Profilul de șosea e pentru camioanele care rulează mai ales pe asfalt, la drum lung sau în distribuție. Profilul on/off e pentru basculante și camioane care intră și în șantier, în carieră sau pe drum de exploatare.",
+          "Spune-ne ce transporți și pe ce drumuri, iar noi îți recomandăm profilul potrivit pentru fiecare axă.",
+        ],
+      },
+      {
         h: "Când se poate reșapa",
         p: [
           "Totul depinde de starea carcasei. O inspectăm înainte și îți spunem sincer dacă merită reșapată, reparată sau înlocuită. Reșapăm anvelope de camion în toate dimensiunile și readucem în exploatare și anvelope OTR mari.",
@@ -179,14 +186,15 @@ export const PAGES = {
     faq: [
       ["Ce dimensiuni de anvelope de camion reșapați?", "Reșapăm anvelope de camion în toate dimensiunile. Spune-ne dimensiunea (de ex. 315/80 R22.5) și îți confirmăm imediat."],
       ["De unde știu dacă anvelopa mea merită reșapată?", "Depinde de starea carcasei. O inspectăm și îți spunem sincer dacă merită reșapată, reparată sau înlocuită, ca să alegi varianta cea mai economică."],
-      ["Reșapați și anvelope OTR?", "Da. Reșapăm și facem service pentru anvelope OTR de utilaj, nu doar pentru camion."],
+      ["Ce profile de reșapare aveți pentru camion?", "Două: profil de șosea, pentru camioanele care rulează pe asfalt, și profil on/off, pentru basculante și camioane care intră și în șantier sau carieră. Îți recomandăm profilul după drumurile pe care lucrezi."],
+      ["Reșapați și anvelope OTR?", "Da. Reșapăm și facem service pentru anvelope OTR de utilaj și avem și anvelope industriale reșapate, nu doar pentru camion."],
       PRICE_QA,
     ],
   },
 
   "reparatii-anvelope": {
     slug: "reparatii-anvelope",
-    lastModified: "2026-12-14",
+    lastModified: "2026-12-17",
     crumb: "Reparații anvelope",
     title: "Reparații anvelope OTR, agricole și camion",
     description:
@@ -229,7 +237,7 @@ export const PAGES = {
 
   "service-anvelope-otr": {
     slug: "service-anvelope-otr",
-    lastModified: "2026-12-14",
+    lastModified: "2026-12-17",
     crumb: "Service pe teren",
     title: "Service anvelope OTR pe teren",
     description:
@@ -261,7 +269,7 @@ export const PAGES = {
 
   servicii: {
     slug: "servicii",
-    lastModified: "2026-12-14",
+    lastModified: "2026-12-17",
     crumb: "Servicii",
     title: "Servicii pentru anvelope grele",
     description:
@@ -273,9 +281,49 @@ export const PAGES = {
     faq: [DIM_QA, FIELD_QA, PRICE_QA, WHERE_QA],
   },
 
+  "livrare-anvelope-romania": {
+    slug: "livrare-anvelope-romania",
+    lastModified: "2026-12-17",
+    crumb: "Livrare în România",
+    title: "Livrare anvelope OTR și camion în România",
+    description:
+      "Livrăm și montăm anvelope OTR, agricole și de camion în toată România, din Techirghiol și Abrud. Vezi orașele și județele acoperite și cere o ofertă.",
+    kicker: "Zone de livrare",
+    h1: "Anvelope OTR, agricole și de camion, livrate în toată România",
+    lead: "Două puncte de lucru, la Techirghiol și la Abrud, și transport propriu. Ajungem cu anvelopa și cu echipa de montaj în orice județ.",
+    service: "Livrare și montaj anvelope în România",
+    svc: "Anvelope OTR / agricole",
+    blocks: [
+      {
+        h: "Cum acoperim țara",
+        p: [
+          "Din Techirghiol, jud. Constanța, livrăm în Dobrogea, Muntenia, Oltenia și Moldova: București, Constanța, Galați, Ploiești, Craiova, Iași și localitățile dintre ele.",
+          "Din Abrud, jud. Alba, livrăm în Transilvania, Banat, Crișana și Maramureș: Cluj-Napoca, Târgu Mureș, Sibiu, Brașov, Timișoara, Oradea, Deva și zona Apusenilor.",
+        ],
+      },
+      {
+        h: "Ce putem aduce la tine",
+        list: [
+          "Anvelope OTR noi și second hand pentru încărcătoare și dumpere",
+          "Anvelope agricole pentru tractoare și utilaje",
+          "Anvelope de camion noi și reșapate, profil de șosea sau on/off",
+          "Anvelope industriale reșapate",
+          "Echipă de montaj direct la utilaj",
+        ],
+      },
+    ],
+    faq: [
+      ["În ce orașe livrați anvelope?", "În toată România. Cel mai des livrăm în București, Constanța, Cluj-Napoca, Târgu Mureș, Timișoara, Iași, Brașov, Sibiu, Alba Iulia, Craiova, Oradea, Galați și Ploiești, dar ajungem în orice județ."],
+      FIELD_QA,
+      DIM_QA,
+      PRICE_QA,
+      WHERE_QA,
+    ],
+  },
+
   "despre-noi": {
     slug: "despre-noi",
-    lastModified: "2026-12-14",
+    lastModified: "2026-12-17",
     crumb: "Despre noi",
     title: "Despre Marcelo Tyres și atelierul de anvelope",
     description:
@@ -297,11 +345,11 @@ export const PAGES = {
 
   contact: {
     slug: "contact",
-    lastModified: "2026-12-14",
+    lastModified: "2026-12-17",
     crumb: "Contact",
     title: "Contact Marcelo Tyres în Techirghiol și Abrud",
     description:
-      "Contact Marcelo Tyres la 0728 290 270 sau pe WhatsApp. Găsești sediul pe Str. Alunului nr. 2 în Techirghiol și punctul de lucru pe Str. Decebal nr. 11 în Abrud.",
+      "Contact Marcelo Tyres la 0728 290 270 sau pe WhatsApp. Sediu: Str. Avram Iancu nr. 4, Techirghiol. Punct de lucru: Str. Decebal nr. 11, Abrud.",
     kicker: "Contact",
     h1: "Contact și locații",
     lead: "Sună-ne sau scrie-ne pe WhatsApp la 0728 290 270. Discuți direct cu oamenii care fac lucrarea.",

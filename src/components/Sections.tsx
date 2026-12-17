@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Reveal from "./Reveal";
+import { RetreadExtras, Tile } from "./Gallery";
 
 /* ---------------- Banda cu identitatea firmei ---------------- */
 export function Marquee() {
@@ -191,8 +192,10 @@ export function Retread() {
 
         <Reveal className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
           <a href="#oferta" data-svc="Reșapare camion" className="btn btn-primary">Solicită preț pentru reșapare</a>
-          <span className="text-[15px] text-mute">Reșapăm anvelope de camion în <strong className="font-semibold text-white">toate dimensiunile</strong>.</span>
+          <span className="text-[15px] text-mute">Reșapăm anvelope de camion în <strong className="font-semibold text-white">toate dimensiunile</strong>, cu profil de șosea sau on/off.</span>
         </Reveal>
+
+        <RetreadExtras />
       </div>
     </section>
   );
@@ -204,6 +207,13 @@ const TICKS = [
   "Anvelope agricole pentru tractoare și utilaje",
   "Dimensiuni mari, greu de găsit",
   "Verificate înainte de vânzare",
+];
+
+const STOCK_MEDIA = [
+  { img: "stoc-second-hand-2", alt: "Anvelope OTR second hand de dimensiuni mari, aliniate în curtea punctului de lucru", tag: "Pe stoc", cap: "Anvelope OTR mari, pentru încărcătoare și dumpere" },
+  { img: "otr-second-hand", alt: "Anvelope OTR second hand pe stoc", tag: "Second hand", cap: "Verificate înainte de vânzare" },
+  { video: "stoc-otr", alt: "Clip cu anvelope OTR second hand din stoc, văzute de aproape", tag: "Video din stoc", cap: "Profilul rămas, văzut de aproape" },
+  { img: "stoc-second-hand-1", alt: "Șir de anvelope OTR second hand la punctul de lucru", tag: "Dimensiuni mari", cap: "Stocul se schimbă des: întreabă de dimensiune" },
 ];
 
 export function Stock() {
@@ -230,13 +240,17 @@ export function Stock() {
           </Reveal>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <Reveal className="relative aspect-[3/4] overflow-hidden rounded-xl">
-            <Image src="/img/otr-second-hand.webp" alt="Anvelope OTR second hand pe stoc" fill sizes="(min-width:1024px) 27vw, 50vw" className="object-cover" />
-          </Reveal>
-          <Reveal delay={0.1} className="relative mt-10 aspect-[3/4] overflow-hidden rounded-xl">
-            <Image src="/img/otr-stoc.webp" alt="Anvelope OTR și agricole în curtea atelierului" fill sizes="(min-width:1024px) 27vw, 50vw" className="object-cover" />
-          </Reveal>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="grid gap-3 sm:gap-4">
+            {STOCK_MEDIA.slice(0, 2).map((it, i) => (
+              <Reveal key={it.alt} delay={i * 0.08}><Tile it={it} sizes="(min-width:1024px) 27vw, 50vw" /></Reveal>
+            ))}
+          </div>
+          <div className="mt-10 grid gap-3 sm:gap-4">
+            {STOCK_MEDIA.slice(2).map((it, i) => (
+              <Reveal key={it.alt} delay={0.1 + i * 0.08}><Tile it={it} sizes="(min-width:1024px) 27vw, 50vw" /></Reveal>
+            ))}
+          </div>
         </div>
       </div>
     </section>

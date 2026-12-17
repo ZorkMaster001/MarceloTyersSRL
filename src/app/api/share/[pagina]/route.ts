@@ -1,6 +1,7 @@
 import { HOME_SEO, PAGES, type Slug } from "@/lib/pages";
 import { SITE_NAME, abs } from "@/lib/site";
 import { SHARE_IMAGE } from "@/lib/metadata";
+import { ZONE_PAGES } from "@/lib/zone";
 
 // Varianta de câțiva KB a paginilor, doar cu titlu, descriere și imagine, pentru aplicațiile
 // care fac previzualizarea unui link (WhatsApp, Facebook, Telegram…). Pagina întreagă are ~270 KB
@@ -12,7 +13,7 @@ const esc = (s: string) =>
 export async function GET(_: Request, { params }: RouteContext<"/api/share/[pagina]">) {
   const { pagina } = await params;
   const slug = pagina === "acasa" ? "" : pagina;
-  const page = slug ? (Object.hasOwn(PAGES, slug) ? PAGES[slug as Slug] : null) : HOME_SEO;
+  const page = slug ? (Object.hasOwn(PAGES, slug) ? PAGES[slug as Slug] : Object.hasOwn(ZONE_PAGES, slug) ? ZONE_PAGES[slug] : null) : HOME_SEO;
   if (!page) return new Response(null, { status: 404 });
   const url = abs(slug ? "/" + slug : "/");
   const og: [string, string][] = [

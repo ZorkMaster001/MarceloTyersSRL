@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Footer from "@/components/Footer";
 import IntroDone from "@/components/IntroDone";
-import { COMPANY, LOCATIONS, PHONE, PHONE_DISPLAY, abs } from "@/lib/site";
+import { COMPANY, PHONE, PHONE_DISPLAY, abs } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Confidențialitate și cookie-uri | Marcelo Tyres",
@@ -75,7 +75,7 @@ export default function Page() {
             <Image src="/img/brand/scut-date.webp" alt="" priority sizes="(min-width: 640px) 132px, 92px" width={563} height={640} className="h-auto w-[92px] shrink-0 drop-shadow-[0_14px_28px_rgba(0,0,0,.55)] sm:w-[132px]" />
           </div>
           <p className="mt-6 text-[16px] leading-relaxed text-white/70">
-            Operatorul datelor: {COMPANY.legal}, CUI {COMPANY.cui}, Reg. Com. {COMPANY.reg}, {LOCATIONS[0].street}, {LOCATIONS[0].city}, {LOCATIONS[0].county}. Telefon și WhatsApp:{" "}
+            Operatorul datelor: {COMPANY.legal}, CUI {COMPANY.cui}, Reg. Com. {COMPANY.reg}, sediu social {COMPANY.seat}. Telefon și WhatsApp:{" "}
             <a className="whitespace-nowrap text-white underline underline-offset-4" href={`tel:${PHONE}`}>{PHONE_DISPLAY}</a>.
           </p>
           {SECTIONS.map(({ t, p, list, cookie }) => cookie ? (

@@ -7,7 +7,7 @@ type Props = {
   className?: string;
   delay?: number;
   y?: number;
-  as?: "div" | "li" | "p" | "figure" | "article" | "h2" | "span";
+  as?: "div" | "li" | "p" | "figure" | "article" | "h2" | "h3" | "span";
 };
 
 /** Apare cu fade + slide când intră în ecran. */

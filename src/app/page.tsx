@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import ContactFab from "@/components/ContactFab";
 import Faq from "@/components/Faq";
 import Trust from "@/components/Trust";
+import { Zones } from "@/components/Gallery";
 import { Locations, Marquee, Range, Retread, Services, Stock, Why } from "@/components/Sections";
 
 export const metadata = pageSeo("/", HOME_SEO.title, HOME_SEO.description);
@@ -27,6 +28,7 @@ export default function Home() {
         <Stock />
         <Why />
         <Locations />
+        <Zones />
         <Faq />
         <Offer />
       </main>

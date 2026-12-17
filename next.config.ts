@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 import { canonicalOrigin } from "./src/lib/domain";
 import { SLUGS } from "./src/lib/pages";
+import { ZONE_SLUGS } from "./src/lib/zone";
 
 /* Aplicațiile care fac previzualizarea linkurilor. Motoarele de căutare NU sunt aici. */
 const PREVIEW_APPS = {
@@ -44,7 +45,7 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         { source: "/", has: [PREVIEW_APPS], destination: "/api/share/acasa" },
-        ...SLUGS.map((s) => ({ source: "/" + s, has: [PREVIEW_APPS], destination: "/api/share/" + s })),
+        ...[...SLUGS, ...ZONE_SLUGS].map((s) => ({ source: "/" + s, has: [PREVIEW_APPS], destination: "/api/share/" + s })),
       ],
       afterFiles: [],
       fallback: [],

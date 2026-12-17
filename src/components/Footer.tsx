@@ -9,6 +9,7 @@ const SERVICES = [
   ["Reșapare anvelope camion", "/resapare-anvelope-camion"],
   ["Reparații anvelope", "/reparatii-anvelope"],
   ["Service OTR pe teren", "/service-anvelope-otr"],
+  ["Livrare în România", "/livrare-anvelope-romania"],
   ["Despre noi", "/despre-noi"],
   ["Confidențialitate", "/confidentialitate"],
 ] as const;
@@ -122,7 +123,7 @@ export default function Footer() {
 
       {/* identificarea firmei: Legea 365/2002, art. 5 */}
       <p className="wrap pb-6 text-[13px] leading-relaxed text-mute">
-        {COMPANY.legal} · CUI {COMPANY.cui} · Reg. Com. {COMPANY.reg} · Sediu: {LOCATIONS[0].street}, {LOCATIONS[0].city}, {LOCATIONS[0].county}
+        {COMPANY.legal} · CUI {COMPANY.cui} · Reg. Com. {COMPANY.reg} · Sediu social: {COMPANY.seat}
         <br />
         <Image src="/img/brand/cookie.webp" alt="" sizes="22px" width={599} height={640} className="mr-1.5 inline-block h-[22px] w-auto align-[-6px]" />
         Site-ul nu folosește cookie-uri. <Link href="/confidentialitate" className="underline underline-offset-4 hover:text-white">Cum folosim datele tale</Link>
@@ -138,11 +139,13 @@ export default function Footer() {
       <div className="wrap flex flex-col gap-3 border-t border-white/[.07] pt-5 text-[13px] text-white/40 sm:pt-6 lg:flex-row lg:items-center lg:justify-between">
         <span>© 2026 MARCELO TYRES SRL. Toate drepturile rezervate.</span>
         {/* semnătura agenției, discretă, în tonul footer-ului */}
-        <span className="group/aievea flex w-fit items-center gap-2">
-          Made with love by
-          <span className="inline-flex items-center gap-1.5 font-semibold text-white/70 transition-colors group-hover/aievea:text-white">
-            <Image src="/img/aievea.webp" alt="Sigla Aievea" aria-hidden="true" sizes="22px" width={240} height={179} className="h-[16px] w-auto" />
-            Aievea
+        <span className="group/aievea flex w-fit items-center gap-2.5 rounded-full bg-white/[.04] py-1.5 pr-4 pl-2 ring-1 ring-white/[.08]">
+          <span className="grid size-7 place-content-center rounded-full bg-white/[.07]">
+            <Image src="/img/aievea.webp" alt="" sizes="22px" width={240} height={179} className="h-[13px] w-auto" />
+          </span>
+          <span className="leading-tight">
+            <span className="block text-[10.5px] tracking-[.14em] text-white/40 uppercase">Design și dezvoltare web</span>
+            <span className="block font-semibold text-white/75 transition-colors group-hover/aievea:text-white">Agenția Aievea</span>
           </span>
         </span>
         <span className="flex items-center gap-5">

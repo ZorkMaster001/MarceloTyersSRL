@@ -15,22 +15,24 @@ import { PHONE, PHONE_SHORT, abs, waLink } from "@/lib/site";
 
 // fundalul hero-ului pentru fiecare pagină (poze reale unde avem)
 const HERO: Record<Slug, string> = {
+  "livrare-anvelope-romania": "/img/brand/hero.webp",
   "anvelope-otr-agricole": "/img/otr-stoc.webp",
   "anvelope-otr-second-hand": "/img/otr-second-hand.webp",
   "resapare-anvelope-camion": "/img/resapare-camion.webp",
   "reparatii-anvelope": "/video/reparatii.webp",
-  "service-anvelope-otr": "/img/brand/hero.webp",
+  "service-anvelope-otr": "/img/service-teren.webp",
   "despre-noi": "/video/diplome-poster.webp",
   servicii: "/img/brand/loading-bg.webp",
   contact: "/img/brand/loading-bg.webp",
 };
 
 const HERO_ALT: Record<Slug, string> = {
+  "livrare-anvelope-romania": "Utilaj echipat cu anvelope OTR livrate de Marcelo Tyres",
   "anvelope-otr-agricole": "Anvelope pentru utilaje în curtea atelierului",
   "anvelope-otr-second-hand": "Anvelope OTR second hand din stoc",
   "resapare-anvelope-camion": "Anvelopă de camion reșapată",
   "reparatii-anvelope": "Reparație la o anvelopă de utilaj",
-  "service-anvelope-otr": "Utilaj echipat cu anvelope OTR",
+  "service-anvelope-otr": "Schimb de anvelopă OTR la un dumper, pe șantier",
   "despre-noi": "Diplomele obținute de Marcelo Tyres",
   "servicii": "Anvelope grele pentru utilaje",
   "contact": "Anvelope pentru utilaje grele"
@@ -42,7 +44,8 @@ const related: Partial<Record<Slug, Slug[]>> = {
   "anvelope-otr-second-hand": ["anvelope-otr-agricole", "service-anvelope-otr"],
   "resapare-anvelope-camion": ["reparatii-anvelope", "service-anvelope-otr"],
   "reparatii-anvelope": ["resapare-anvelope-camion", "service-anvelope-otr"],
-  "service-anvelope-otr": ["reparatii-anvelope", "anvelope-otr-agricole"],
+  "service-anvelope-otr": ["reparatii-anvelope", "livrare-anvelope-romania"],
+  "livrare-anvelope-romania": ["anvelope-otr-agricole", "service-anvelope-otr"],
 };
 
 export function pageMetadata(slug: Slug) {
@@ -52,8 +55,11 @@ export function pageMetadata(slug: Slug) {
 
 /* Pagină de serviciu: antet (breadcrumb, H1, text), conținut, secțiunile primite,
    întrebări frecvente, ofertă. Date structurate: BreadcrumbList + Service. */
-export default function ServicePage({ slug, children }: { slug: Slug; children?: React.ReactNode }) {
-  const p: PageData = PAGES[slug];
+export default function ServicePage({ slug, data, children }: { slug?: Slug; data?: PageData; children?: React.ReactNode }) {
+  const p: PageData = data ?? PAGES[slug!];
+  const hero = slug ? HERO[slug] : "/img/stoc-second-hand-2.webp";
+  const heroAlt = slug ? HERO_ALT[slug] : "Anvelope OTR pe stoc la Marcelo Tyres";
+  const rel: Slug[] = (slug && related[slug]) || ["anvelope-otr-second-hand", "resapare-anvelope-camion", "livrare-anvelope-romania"];
   const url = abs(`/${p.slug}`);
   const ld = [
     {
@@ -61,7 +67,8 @@ export default function ServicePage({ slug, children }: { slug: Slug; children?:
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Acasă", item: abs("/") },
-        { "@type": "ListItem", position: 2, name: p.crumb, item: url },
+        ...(data ? [{ "@type": "ListItem", position: 2, name: "Livrare în România", item: abs("/livrare-anvelope-romania") }] : []),
+        { "@type": "ListItem", position: data ? 3 : 2, name: p.crumb, item: url },
       ],
     },
     {
@@ -97,7 +104,7 @@ export default function ServicePage({ slug, children }: { slug: Slug; children?:
       <main id="continut" className="page-in">
         {/* hero ca pe prima pagină: poză pe tot ecranul, titlu mare, intrare animată */}
         <section className="relative isolate flex min-h-[82svh] items-end overflow-hidden bg-ink pt-28 pb-[clamp(48px,7vw,96px)] lg:min-h-[88svh]">
-          <Image src={HERO[slug]} alt={HERO_ALT[slug]} fill preload sizes="100vw" className="hero-zoom -z-20 object-cover" />
+          <Image src={hero} alt={heroAlt} fill preload sizes="100vw" className="hero-zoom -z-20 object-cover" />
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(15,17,19,.92)_0%,rgba(15,17,19,.7)_42%,rgba(15,17,19,.2)_100%),linear-gradient(180deg,rgba(15,17,19,.55)_0%,transparent_30%,transparent_60%,var(--color-ink)_100%)]" />
           <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-1 bg-gradient-to-r from-brand-red via-accent to-transparent opacity-80" />
           <div className="wrap">
@@ -136,11 +143,14 @@ export default function ServicePage({ slug, children }: { slug: Slug; children?:
           </section>
         )}
 
-        {related[slug] && (
-          <nav aria-label="Servicii conexe" className="wrap flex flex-wrap gap-6 py-6">
-            {related[slug].map((other) => (
-              <Link key={other} href={"/" + other} className="underline">{PAGES[other].title}</Link>
-            ))}
+        {(data || (slug && related[slug])) && (
+          <nav aria-label="Servicii conexe" className="bg-paper text-text">
+            <div className="wrap flex flex-wrap items-center gap-2.5 pb-10">
+              <span className="label mr-1 text-[11px] text-gray">Vezi și</span>
+              {rel.map((other) => (
+                <Link key={other} href={"/" + other} className="rounded-full bg-white px-4 py-2 text-[14.5px] font-medium shadow-[0_10px_24px_-18px_rgba(0,0,0,.5)] ring-1 ring-black/[.06] transition-colors hover:bg-text hover:text-white">{PAGES[other].crumb}</Link>
+              ))}
+            </div>
           </nav>
         )}
         {children}
