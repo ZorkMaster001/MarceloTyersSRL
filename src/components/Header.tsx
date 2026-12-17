@@ -18,7 +18,7 @@ const DESC: Record<string, string> = {
   "/resapare-anvelope-camion": "Camion în toate dimensiunile și OTR",
   "/service-anvelope-otr": "Intervenții în carieră, șantier și fermă",
   "/anvelope-otr-second-hand": "Anvelope OTR și agricole second hand",
-  "/contact": "Techirghiol și Abrud",
+  "/contact": "Constanța și Alba",
 };
 const MOBILE = [{ href: "/", label: "Acasă", desc: "Prima pagină" }, ...NAV.map((n) => ({ href: n.href as string, label: n.label as string, desc: DESC[n.href] ?? "" }))];
 
@@ -280,7 +280,7 @@ function PublicHeader() {
                 <a href="#oferta" onClick={() => setOpen(false)} className="btn mt-2 w-full bg-white/[.07] text-white ring-1 ring-white/10">
                   Solicită ofertă scrisă
                 </a>
-                <p className="mt-5 text-center text-[12.5px] text-white/45">Techirghiol · Abrud · Livrare în toată țara</p>
+                <p className="mt-5 text-center text-[12.5px] text-white/45">Constanța · Alba · Livrare în toată țara</p>
               </motion.div>
             </div>
           </motion.div>

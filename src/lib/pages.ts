@@ -28,7 +28,7 @@ const PRICE_QA: QA = [
 ];
 const WHERE_QA: QA = [
   "Unde vă găsim?",
-  "Sediul este în Techirghiol, jud. Constanța (Str. Avram Iancu nr. 4), iar punctul de lucru în Abrud, jud. Alba (Str. Decebal nr. 11). Livrăm și montăm în toată țara.",
+  "Sediul este în județul Constanța (Str. Avram Iancu nr. 4), iar punctul de lucru în județul Alba (Str. Decebal nr. 11). Livrăm și montăm în toată țara.",
 ];
 const FIELD_QA: QA = [
   "Puteți veni la utilaj, pe șantier sau în carieră?",
@@ -48,7 +48,7 @@ export const HOME_QA: QA[] = [
   ["Puteți veni la utilaj, pe șantier sau în carieră?", "Da. Facem livrare cu transport propriu și intervenții de montaj și service direct la locul de muncă. Spune-ne locația și utilajul."],
   ["De unde știu dacă anvelopa mea merită reșapată?", "Totul depinde de starea carcasei. O inspectăm și îți spunem sincer dacă merită reșapată, reparată sau înlocuită. Alegi varianta cea mai economică."],
   ["Cum aflu prețul?", "Cel mai rapid: sună-ne sau trimite pe WhatsApp dimensiunea și, dacă poți, o poză cu anvelopa. Revenim cu prețul cât mai repede."],
-  ["Unde vă găsim?", "Sediul este în Techirghiol, jud. Constanța (Str. Avram Iancu nr. 4), iar punctul de lucru în Abrud, jud. Alba (Str. Decebal nr. 11). Livrăm în toată țara."],
+  ["Unde vă găsim?", "Sediul este în județul Constanța (Str. Avram Iancu nr. 4), iar punctul de lucru în județul Alba (Str. Decebal nr. 11). Livrăm în toată țara."],
 ];
 
 export const PAGES = {
@@ -135,7 +135,7 @@ export const PAGES = {
     ],
     faq: [
       DIM_QA,
-      ["Pot vedea anvelopa înainte să o cumpăr?", "Da. Îți trimitem poze pe WhatsApp sau poți veni să o vezi la sediul din Techirghiol ori la punctul de lucru din Abrud."],
+      ["Pot vedea anvelopa înainte să o cumpăr?", "Da. Îți trimitem poze pe WhatsApp sau poți veni să o vezi la sediul din județul Constanța ori la punctul de lucru din județul Alba."],
       FIELD_QA,
       PRICE_QA,
     ],
@@ -260,7 +260,7 @@ export const PAGES = {
       {
         h: "Unde intervenim",
         p: [
-          "Lucrăm cu cariere, șantiere, ferme și firme de transport. Avem sediul în Techirghiol (Constanța) și punct de lucru în Abrud (Alba), iar livrarea și montajul le facem în toată țara.",
+          "Lucrăm cu cariere, șantiere, ferme și firme de transport. Avem sediul în județul Constanța și un punct de lucru în județul Alba, iar livrarea și montajul le facem în toată țara.",
         ],
       },
     ],
@@ -287,18 +287,18 @@ export const PAGES = {
     crumb: "Livrare în România",
     title: "Livrare anvelope OTR și camion în România",
     description:
-      "Livrăm și montăm anvelope OTR, agricole și de camion în toată România, din Techirghiol și Abrud. Vezi orașele și județele acoperite și cere o ofertă.",
+      "Livrăm și montăm anvelope OTR, agricole și de camion în toată România, din județele Constanța și Alba. Vezi județele acoperite și cere o ofertă.",
     kicker: "Zone de livrare",
     h1: "Anvelope OTR, agricole și de camion, livrate în toată România",
-    lead: "Două puncte de lucru, la Techirghiol și la Abrud, și transport propriu. Ajungem cu anvelopa și cu echipa de montaj în orice județ.",
+    lead: "Două puncte de lucru, în județele Constanța și Alba, și transport propriu. Ajungem cu anvelopa și cu echipa de montaj în orice județ.",
     service: "Livrare și montaj anvelope în România",
     svc: "Anvelope OTR / agricole",
     blocks: [
       {
         h: "Cum acoperim țara",
         p: [
-          "Din Techirghiol, jud. Constanța, livrăm în Dobrogea, Muntenia, Oltenia și Moldova: București, Constanța, Galați, Ploiești, Craiova, Iași și localitățile dintre ele.",
-          "Din Abrud, jud. Alba, livrăm în Transilvania, Banat, Crișana și Maramureș: Cluj-Napoca, Târgu Mureș, Sibiu, Brașov, Timișoara, Oradea, Deva și zona Apusenilor.",
+          "Din județul Constanța livrăm în Dobrogea, Muntenia, Oltenia și Moldova: București, Constanța, Galați, Ploiești, Craiova, Iași și localitățile dintre ele.",
+          "Din județul Alba livrăm în Transilvania, Banat, Crișana și Maramureș: Cluj-Napoca, Târgu Mureș, Sibiu, Brașov, Timișoara, Oradea, Deva și zona Apusenilor.",
         ],
       },
       {
@@ -327,7 +327,7 @@ export const PAGES = {
     crumb: "Despre noi",
     title: "Despre Marcelo Tyres și atelierul de anvelope",
     description:
-      "Cunoaște echipa Marcelo Tyres din Techirghiol și Abrud. Lucrăm cu anvelope grele pentru camioane și utilaje, de la alegerea dimensiunii până la montaj pe teren.",
+      "Cunoaște echipa Marcelo Tyres din Constanța și Alba. Lucrăm cu anvelope grele pentru camioane și utilaje, de la alegerea dimensiunii până la montaj pe teren.",
     kicker: "Despre noi",
     h1: "Marcelo Tyres, specialiști în anvelope grele",
     lead: "Lucrăm de mulți ani cu anvelope OTR, agricole și de camion. Cunoaștem utilajele și condițiile în care lucrează.",
@@ -335,7 +335,7 @@ export const PAGES = {
       {
         h: "Cine suntem",
         p: [
-          "Marcelo Tyres SRL vinde, reșapează, repară și montează anvelope pentru utilaje grele și camioane. Avem sediul în Techirghiol, jud. Constanța, și un punct de lucru în Abrud, jud. Alba, iar livrarea și montajul le facem în toată țara.",
+          "Marcelo Tyres SRL vinde, reșapează, repară și montează anvelope pentru utilaje grele și camioane. Avem sediul în județul Constanța și un punct de lucru în județul Alba, iar livrarea și montajul le facem în toată țara.",
           "Seriozitatea noastră a fost recunoscută de clienți și de Camera de Comerț și Industrie, care ne-a clasat de mai multe ori în topul firmelor.",
         ],
       },
@@ -347,9 +347,9 @@ export const PAGES = {
     slug: "contact",
     lastModified: "2026-12-17",
     crumb: "Contact",
-    title: "Contact Marcelo Tyres în Techirghiol și Abrud",
+    title: "Contact Marcelo Tyres în Constanța și Alba",
     description:
-      "Contact Marcelo Tyres la 0728 290 270 sau pe WhatsApp. Sediu: Str. Avram Iancu nr. 4, Techirghiol. Punct de lucru: Str. Decebal nr. 11, Abrud.",
+      "Contact Marcelo Tyres la 0728 290 270 sau pe WhatsApp. Sediu: Str. Avram Iancu nr. 4, jud. Constanța. Punct de lucru: Str. Decebal nr. 11, jud. Alba.",
     kicker: "Contact",
     h1: "Contact și locații",
     lead: "Sună-ne sau scrie-ne pe WhatsApp la 0728 290 270. Discuți direct cu oamenii care fac lucrarea.",

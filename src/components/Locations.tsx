@@ -38,7 +38,7 @@ export default function Locations() {
               <Reveal key={l.city} delay={i * 0.08}>
                 <article className="relative isolate grid gap-3 overflow-hidden rounded-2xl p-3 shadow-[0_24px_50px_-30px_rgba(0,0,0,.45)] sm:grid-cols-[44%_1fr] sm:gap-4 sm:p-5">
                   {/* fundalul cardului: peisajul orașului */}
-                  <Image src={PHOTO[l.city] ?? "/img/brand/hero.webp"} alt={`Peisaj din ${l.city}, ${l.county}`} fill sizes="(min-width:1024px) 55vw, 100vw" className="-z-20 object-cover object-[70%_50%]" />
+                  <Image src={PHOTO[l.city] ?? "/img/brand/hero.webp"} alt={`Peisaj din ${l.county.replace("jud. ", "județul ")}`} fill sizes="(min-width:1024px) 55vw, 100vw" className="-z-20 object-cover object-[70%_50%]" />
                   <div aria-hidden="true" className="absolute inset-0 -z-10 bg-black/[.06]" />
 
                   {/* harta locației */}
@@ -49,7 +49,7 @@ export default function Locations() {
                   <div className="flex flex-col rounded-xl bg-white/55 p-5 shadow-[0_14px_30px_-18px_rgba(0,0,0,.45)] ring-1 ring-white/50 backdrop-blur-[3px] sm:p-6">
                     <span className="label text-[11px] text-brand-red">{l.tag}</span>
                     <h3 className="heading mt-2 text-[28px] leading-none">{l.county.replace("jud. ", "")}</h3>
-                    <address className="mt-2 text-[15.5px] not-italic text-gray">{l.street}, {l.city}</address>
+                    <address className="mt-2 text-[15.5px] not-italic text-gray">{l.street}</address>
                     <div className="mt-auto flex flex-wrap gap-2 pt-5">
                       <a
                         href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr + ", România")}`}

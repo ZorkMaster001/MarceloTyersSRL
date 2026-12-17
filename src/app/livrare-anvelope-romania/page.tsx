@@ -7,7 +7,7 @@ export const metadata = pageMetadata("livrare-anvelope-romania");
 export default function Page() {
   return (
     <ServicePage slug="livrare-anvelope-romania">
-      <Zones judete />
+      <Zones />
       <FieldMedia />
       <Locations />
     </ServicePage>

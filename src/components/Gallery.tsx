@@ -3,7 +3,8 @@ import Link from "next/link";
 import AutoVideo from "./AutoVideo";
 import BeforeAfter from "./BeforeAfter";
 import Reveal from "./Reveal";
-import { JUDETE, ZONE_LINKS } from "@/lib/zone";
+import RoMap from "./RoMap";
+import { REGIUNI, ZONE_LINKS } from "@/lib/zone";
 
 /* Poze și clipuri reale din atelier și de pe teren, cu etichetă pe fiecare. */
 
@@ -125,39 +126,57 @@ export function FieldMedia() {
   );
 }
 
-/* ---------------- Zone de livrare: orașe (cu pagină proprie) și toate județele ---------------- */
-export function Zones({ judete = false }: { judete?: boolean }) {
+/* ---------------- Zone de livrare: toate județele, grupate pe regiuni, fiecare cu pagina lui ---------------- */
+export function Zones() {
+  const link = Object.fromEntries(ZONE_LINKS.map((z) => [z.slug, z]));
   return (
-    <section id="zone" className="sec bg-ink-2">
+    <section id="zone" className="sec relative isolate overflow-hidden bg-ink-2">
+      <Image src="/img/brand/textura.webp" alt="" fill sizes="100vw" className="-z-10 object-cover opacity-[.12]" />
+      <div aria-hidden="true" className="absolute -top-40 right-[-10%] -z-10 size-[560px] rounded-full bg-accent/[.07] blur-3xl" />
       <div className="wrap">
-        <header className="mb-9 grid gap-6 lg:mb-12 lg:grid-cols-[1.1fr_1fr] lg:items-end">
-          <Reveal as="h2" className="h2-display max-w-[17ch]">
-            Livrăm anvelope <span className="soft">în toată România.</span>
-          </Reveal>
-          <Reveal as="p" className="lead text-mute lg:justify-self-end">
-            Din Techirghiol acoperim Dobrogea, Muntenia, Oltenia și Moldova. Din Abrud acoperim Transilvania, Banatul, Crișana și Maramureșul.
+        <header className="grid items-center gap-8 lg:grid-cols-[1.15fr_.85fr] lg:gap-16">
+          <div>
+            <Reveal as="p" className="label inline-flex items-center gap-2 text-[11px] text-accent"><span className="size-1.5 bg-accent" />Zone de livrare</Reveal>
+            <Reveal as="h2" className="h2-display mt-4 max-w-[15ch]">
+              Anvelope pentru utilaje, <span className="soft">livrate în orice județ.</span>
+            </Reveal>
+            <Reveal as="p" className="lead mt-5 max-w-[52ch] text-mute">
+              Două puncte de lucru, în județele Constanța și Alba, și transport propriu. Alege județul tău și vezi ce livrăm acolo.
+            </Reveal>
+            <Reveal className="mt-7 flex flex-wrap gap-x-8 gap-y-4">
+              {[["41", "de județe, plus București"], ["2", "puncte de lucru"], ["OTR", "agricole, industriale, camion"]].map(([n, t]) => (
+                <div key={t} className="border-l-2 border-accent pl-3.5">
+                  <div className="heading text-[26px] leading-none text-white">{n}</div>
+                  <div className="mt-1.5 text-[13px] text-mute">{t}</div>
+                </div>
+              ))}
+            </Reveal>
+          </div>
+          <Reveal className="mx-auto hidden w-full max-w-[420px] rounded-2xl bg-paper p-6 shadow-[0_40px_80px_-40px_rgba(0,0,0,.9)] sm:block lg:mx-0 lg:justify-self-end">
+            <RoMap />
           </Reveal>
         </header>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6 lg:gap-3">
-          {ZONE_LINKS.map((z) => (
-            <li key={z.href}>
-              <Link href={z.href} className="group flex h-full flex-col rounded-xl bg-white/[.04] px-4 py-3.5 ring-1 ring-white/[.07] transition-colors hover:bg-white/[.08]">
-                <span className="text-[15.5px] font-semibold text-white">{z.oras}</span>
-                <span className="mt-0.5 text-[12.5px] text-mute transition-colors group-hover:text-accent">Anvelope OTR · {z.oras === "București" ? "Ilfov" : z.judet}</span>
-              </Link>
-            </li>
+
+        <div className="mt-10 grid gap-4 lg:mt-14 lg:grid-cols-6">
+          {REGIUNI.map((r, i) => (
+            <Reveal key={r.nume} delay={(i % 3) * 0.06} className={`rounded-2xl bg-gradient-to-b from-white/[.06] to-white/[.02] p-5 ring-1 ring-white/[.08] sm:p-6 ${i < 2 ? "lg:col-span-3" : "lg:col-span-2"}`}>
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="heading text-[20px] text-white">{r.nume}</h3>
+                <span className="label shrink-0 text-[10px] text-accent">din {r.din}</span>
+              </div>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {r.orase.map((s) => (
+                  <li key={s}>
+                    <Link href={link[s].href} title={`Anvelope pentru utilaje și camioane în ${link[s].oras}`} className="group flex items-baseline gap-1.5 rounded-full bg-white/[.06] px-3.5 py-2 text-[14px] ring-1 ring-white/[.06] transition-colors hover:bg-accent hover:text-text">
+                      <span className="font-semibold text-white group-hover:text-text">{link[s].judet}</span>
+                      {link[s].judet !== link[s].oras && !link[s].judet.includes("·") && <span className="text-[12px] text-mute group-hover:text-text/70">{link[s].oras}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
           ))}
-        </ul>
-        {judete ? (
-          <div className="mt-10 max-w-[90ch]">
-            <h3 className="text-[19px] font-semibold text-white">Județele în care livrăm și montăm</h3>
-            <p className="mt-3 text-[15.5px] leading-relaxed text-white/65">{JUDETE.join(" · ")}</p>
-          </div>
-        ) : (
-          <p className="mt-7 text-[15px] text-mute">
-            Nu îți vezi orașul? <Link href="/livrare-anvelope-romania" className="text-white underline underline-offset-4 hover:text-accent">Vezi toate județele în care livrăm</Link>.
-          </p>
-        )}
+        </div>
       </div>
     </section>
   );

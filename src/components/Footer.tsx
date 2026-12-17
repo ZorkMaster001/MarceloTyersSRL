@@ -68,7 +68,7 @@ export default function Footer() {
             </span>
             <span className="text-[13.5px] leading-tight text-white/70">
               Marcelo Tyres SRL
-              <span className="mt-0.5 block text-[12.5px] text-mute">Techirghiol · Abrud</span>
+              <span className="mt-0.5 block text-[12.5px] text-mute">Constanța · Alba</span>
             </span>
           </div>
         </div>
@@ -109,9 +109,9 @@ export default function Footer() {
                 >
                   <PinIcon />
                   <span className="text-[14px] leading-snug">
-                    <span className="font-semibold text-white">{l.city}</span>
+                    <span className="font-semibold text-white">{l.county.replace("jud. ", "")}</span>
                     <span className="ml-2 text-[11.5px] font-semibold tracking-wide text-accent uppercase">{l.tag}</span>
-                    <span className="mt-0.5 block text-mute">{l.street}, {l.county}</span>
+                    <span className="mt-0.5 block text-mute">{l.street}</span>
                     <span className="mt-1 hidden text-[12.5px] text-white/50 transition-colors group-hover:text-white sm:block">Deschide în Maps →</span>
                   </span>
                 </a>
