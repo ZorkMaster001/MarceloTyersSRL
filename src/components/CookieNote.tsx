@@ -32,6 +32,7 @@ export default function CookieNote() {
   return (
     <aside
       aria-label="Cookie-uri"
+      data-nosnippet
       className="cookie-note fixed inset-x-3 bottom-[calc(88px+env(safe-area-inset-bottom))] z-[94] flex items-center gap-3.5 rounded-2xl bg-ink-2/95 p-3.5 text-white shadow-[0_24px_60px_-20px_rgba(0,0,0,.85)] ring-1 ring-white/10 backdrop-blur-md sm:inset-x-auto sm:bottom-6 sm:left-6 sm:w-[430px] sm:gap-4 sm:p-4"
     >
       <Image src="/img/brand/cookie.webp" alt="" sizes="84px" width={599} height={640} className="h-auto w-[64px] shrink-0 drop-shadow-[0_10px_18px_rgba(0,0,0,.6)] sm:w-[84px]" />

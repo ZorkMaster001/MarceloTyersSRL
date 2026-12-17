@@ -111,7 +111,7 @@ export default function ServicePage({ slug, data, children }: { slug?: Slug; dat
             <p className="hero-in label inline-flex items-center gap-2 text-[11px] text-accent" style={{ animationDelay: ".05s" }}><span className="size-1.5 bg-accent" />{p.kicker}</p>
             <h1 className="hero-in heading mt-5 max-w-[18ch] text-[clamp(40px,6.2vw,92px)] leading-[.95] text-white" style={{ animationDelay: ".15s" }}>{p.h1}</h1>
             <p className="hero-in lead mt-6 max-w-[58ch] text-white/75" style={{ animationDelay: ".3s" }}>{p.lead}</p>
-            <div className="hero-in mt-9 flex flex-wrap gap-3" style={{ animationDelay: ".45s" }}>
+            <div data-nosnippet className="hero-in mt-9 flex flex-wrap gap-3" style={{ animationDelay: ".45s" }}>
               <a href="#oferta" data-svc={svc} className="btn btn-primary">Cere ofertă</a>
               <a href={`tel:${PHONE}`} className="btn bg-white/[.1] text-white ring-1 ring-white/15 backdrop-blur-sm hover:bg-white/[.16]"><PhoneIcon className="size-4" /> {PHONE_SHORT}</a>
               <a href={waLink(`Bună ziua! Aș dori informații despre: ${p.crumb}.`)} target="_blank" rel="noopener" className="btn bg-wa text-white hover:brightness-110"><WaIcon className="size-4" /> WhatsApp</a>

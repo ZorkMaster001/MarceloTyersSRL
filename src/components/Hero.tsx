@@ -45,7 +45,7 @@ export default function Hero() {
         <motion.p {...fade(0.18)} className="lead mt-6 text-white/75">
           Vânzare anvelope OTR și agricole, reșapare de camion în toate dimensiunile, service și reparații, cu livrare și montaj direct la locul de muncă.
         </motion.p>
-        <motion.div {...fade(0.28)} className="mt-9 flex flex-col gap-3 sm:flex-row">
+        <motion.div {...fade(0.28)} data-nosnippet className="mt-9 flex flex-col gap-3 sm:flex-row">
           <a href="#oferta" className="btn btn-primary">Solicită ofertă</a>
           <a href={`tel:${PHONE}`} className="btn btn-ghost-dark whitespace-nowrap">
             <PhoneIcon className="size-4" /> {PHONE_SHORT}

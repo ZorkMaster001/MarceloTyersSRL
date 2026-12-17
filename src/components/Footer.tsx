@@ -41,7 +41,7 @@ export default function Footer() {
             Utilaj oprit? <span className="text-white/45">Te punem din nou pe roți.</span>
           </h2>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-3 lg:justify-end">
+        <div data-nosnippet className="grid grid-cols-2 gap-2 sm:flex sm:gap-3 lg:justify-end">
           <a href={`tel:${PHONE}`} className="btn btn-primary whitespace-nowrap px-4 sm:px-6">
             <PhoneIcon className="size-4" /> {PHONE_SHORT}
           </a>

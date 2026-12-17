@@ -83,6 +83,7 @@ function PublicHeader() {
   return (
     <>
       <header
+        data-nosnippet
         className={`fixed inset-x-0 top-0 z-[100] px-3 pt-3 transition-[transform,padding] duration-700 ease-out-expo ${hidden && !open ? "-translate-y-[130%] lg:translate-y-0" : ""} ${scrolled ? "lg:px-0 lg:pt-0" : "lg:pt-4"}`}
       >
         <div

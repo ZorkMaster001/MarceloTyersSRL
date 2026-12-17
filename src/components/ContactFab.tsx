@@ -73,6 +73,7 @@ export default function ContactFab() {
   return (
     <div
       ref={root}
+      data-nosnippet
       className={`fixed right-[max(16px,env(safe-area-inset-right))] bottom-[calc(16px+env(safe-area-inset-bottom))] z-[95] flex flex-col items-end gap-3 transition-[translate,opacity] duration-500 ease-out-expo md:right-6 md:bottom-6 ${
         // fără translate când e vizibil: altfel panoul fixed de pe telefon s-ar poziționa față de buton
         visible || open ? "opacity-100" : "pointer-events-none translate-y-6 opacity-0"
