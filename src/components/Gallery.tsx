@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import AutoVideo from "./AutoVideo";
+import BeforeAfter from "./BeforeAfter";
 import Reveal from "./Reveal";
 import { JUDETE, ZONE_LINKS } from "@/lib/zone";
 
@@ -39,8 +40,6 @@ const PROFILES = [
 ];
 
 const RETREADED: Item[] = [
-  { img: "montaj-inainte", alt: "Încărcător frontal cu anvelopele uzate, înainte de montajul anvelopelor OTR reșapate", tag: "Înainte de montaj", cap: "Încărcător cu anvelopele vechi, uzate" },
-  { img: "montaj-dupa", alt: "Încărcător frontal după montajul anvelopelor OTR reșapate", tag: "După montaj", cap: "Același tip de utilaj, pe anvelope OTR reșapate" },
   { img: "otr-resapate", alt: "Anvelope OTR reșapate, cu bandă de rulare nouă", tag: "OTR reșapate", cap: "Bandă de rulare nouă pe carcasă verificată" },
   { img: "industriale-resapate", alt: "Anvelope industriale reșapate pentru utilaje compacte", tag: "Industriale reșapate", cap: "Pentru miniîncărcătoare și utilaje compacte" },
 ];
@@ -65,12 +64,31 @@ export function RetreadExtras() {
       <Reveal as="h3" className="heading mt-14 max-w-[24ch] text-[clamp(26px,3vw,40px)] text-white lg:mt-20">
         Anvelope reșapate, <span className="text-white/45">înainte și după montaj.</span>
       </Reveal>
-      <div className="mt-6 grid grid-cols-2 gap-3 lg:mt-8 lg:grid-cols-4 lg:gap-4">
-        {RETREADED.map((it, i) => (
-          <Reveal key={it.tag} delay={i * 0.06}>
-            <Tile it={it} sizes="(min-width:1024px) 24vw, 50vw" />
+      <div className="mt-6 grid items-center gap-8 lg:mt-8 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+        <Reveal className="mx-auto w-full max-w-[520px]">
+          <BeforeAfter
+            before="/img/montaj-inainte.webp"
+            after="/img/montaj-dupa.webp"
+            beforeAlt="Încărcător frontal cu anvelopele uzate, înainte de montaj"
+            afterAlt="Încărcător frontal după montajul anvelopelor OTR reșapate"
+          />
+          <p className="mt-3 flex items-center justify-center gap-2 text-[13.5px] text-mute">
+            <svg viewBox="0 0 24 24" className="size-4 fill-none stroke-accent [stroke-width:2.2]" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            Trage de mâner ca să compari
+          </p>
+        </Reveal>
+        <div>
+          <Reveal as="p" className="lead max-w-[46ch] text-white/70">
+            În stânga, un încărcător pe anvelopele vechi, tocite. În dreapta, utilajul repus în lucru pe anvelope OTR reșapate, cu profil adânc.
           </Reveal>
-        ))}
+          <div className="mt-7 grid grid-cols-2 gap-3 lg:gap-4">
+            {RETREADED.map((it, i) => (
+              <Reveal key={it.tag} delay={i * 0.06}>
+                <Tile it={it} sizes="(min-width:1024px) 24vw, 50vw" />
+              </Reveal>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   );

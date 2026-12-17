@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Reveal from "./Reveal";
 import RoMap from "./RoMap";
+import MapEmbed from "./MapEmbed";
 import { PhoneIcon } from "./Icons";
 import { LOCATIONS, PHONE, PHONE_SHORT } from "@/lib/site";
 
@@ -42,13 +43,7 @@ export default function Locations() {
 
                   {/* harta locației */}
                   <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-paper-2 shadow-[0_14px_30px_-14px_rgba(0,0,0,.55)] ring-2 ring-white/90 sm:aspect-auto sm:min-h-[210px]">
-                    <iframe
-                      title={`Hartă ${l.city}: ${addr}`}
-                      src={`https://www.google.com/maps?q=${encodeURIComponent(`${l.street}, ${l.city}, ${l.county}, România`)}&z=15&output=embed`}
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      className="absolute inset-0 h-full w-full border-0"
-                    />
+                    <MapEmbed title={`Hartă ${l.city}: ${addr}`} query={`${addr}, România`} city={l.city} />
                   </div>
 
                   <div className="flex flex-col rounded-xl bg-white/55 p-5 shadow-[0_14px_30px_-18px_rgba(0,0,0,.45)] ring-1 ring-white/50 backdrop-blur-[3px] sm:p-6">

@@ -150,6 +150,7 @@ export default function Footer() {
         </span>
         <span className="flex items-center gap-5">
           <a className="hover:text-white" href="https://anpc.ro" target="_blank" rel="noopener">ANPC</a>
+          <a className="hover:text-white" href="https://anpc.ro/ce-este-sal/" target="_blank" rel="noopener">ANPC · SAL</a>
           <a className="flex items-center gap-1.5 text-white/60 hover:text-white" href="#sus">
             Sus
             <svg viewBox="0 0 24 24" className="size-3.5 fill-none stroke-current [stroke-width:2.4]" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
