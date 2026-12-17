@@ -3,7 +3,6 @@ import Link from "next/link";
 import AutoVideo from "./AutoVideo";
 import BeforeAfter from "./BeforeAfter";
 import Reveal from "./Reveal";
-import RoMap from "./RoMap";
 import { REGIUNI, ZONE_LINKS } from "@/lib/zone";
 
 /* Poze și clipuri reale din atelier și de pe teren, cu etichetă pe fiecare. */
@@ -134,16 +133,18 @@ export function Zones() {
       <Image src="/img/brand/textura.webp" alt="" fill sizes="100vw" className="-z-10 object-cover opacity-[.12]" />
       <div aria-hidden="true" className="absolute -top-40 right-[-10%] -z-10 size-[560px] rounded-full bg-accent/[.07] blur-3xl" />
       <div className="wrap">
-        <header className="grid items-center gap-8 lg:grid-cols-[1.15fr_.85fr] lg:gap-16">
+        <header className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-16">
           <div>
             <Reveal as="p" className="label inline-flex items-center gap-2 text-[11px] text-accent"><span className="size-1.5 bg-accent" />Zone de livrare</Reveal>
             <Reveal as="h2" className="h2-display mt-4 max-w-[15ch]">
               Anvelope pentru utilaje, <span className="soft">livrate în orice județ.</span>
             </Reveal>
-            <Reveal as="p" className="lead mt-5 max-w-[52ch] text-mute">
+          </div>
+          <div className="lg:justify-self-end">
+            <Reveal as="p" className="lead max-w-[48ch] text-mute">
               Două puncte de lucru, în județele Constanța și Alba, și transport propriu. Alege județul tău și vezi ce livrăm acolo.
             </Reveal>
-            <Reveal className="mt-7 flex flex-wrap gap-x-8 gap-y-4">
+            <Reveal className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
               {[["41", "de județe, plus București"], ["2", "puncte de lucru"], ["OTR", "agricole, industriale, camion"]].map(([n, t]) => (
                 <div key={t} className="border-l-2 border-accent pl-3.5">
                   <div className="heading text-[26px] leading-none text-white">{n}</div>
@@ -152,9 +153,6 @@ export function Zones() {
               ))}
             </Reveal>
           </div>
-          <Reveal className="mx-auto hidden w-full max-w-[420px] rounded-2xl bg-paper p-6 shadow-[0_40px_80px_-40px_rgba(0,0,0,.9)] sm:block lg:mx-0 lg:justify-self-end">
-            <RoMap />
-          </Reveal>
         </header>
 
         <div className="mt-10 grid gap-4 lg:mt-14 lg:grid-cols-6">
