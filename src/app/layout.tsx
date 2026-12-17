@@ -3,6 +3,7 @@ import { Archivo } from "next/font/google";
 import SmoothScroll from "@/components/SmoothScroll";
 import JsonLd from "@/components/JsonLd";
 import Header from "@/components/Header";
+import CookieNote from "@/components/CookieNote";
 import { COMPANY, LOCATIONS, PHONE, SITE_NAME, SITE_URL, abs } from "@/lib/site";
 import { canonicalOrigin } from "@/lib/domain";
 import "./globals.css";
@@ -114,6 +115,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Header />
           {children}
         </SmoothScroll>
+        <CookieNote />
       </body>
     </html>
   );

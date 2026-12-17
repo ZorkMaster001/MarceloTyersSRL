@@ -198,3 +198,8 @@ html[data-intro="run"] #hdr-logo { opacity: 0; transform: translateX(-14px) scal
 .hero-zoom { animation: hero-zoom 2.4s cubic-bezier(.2, .75, .15, 1) both; }
 .hero-in { animation: hero-in .9s cubic-bezier(.2, .75, .15, 1) both; }
 @media (prefers-reduced-motion: reduce) { .hero-zoom, .hero-in { animation: none; } }
+
+/* nota despre cookie-uri: urcă ușor la apariție */
+.cookie-note { animation: cookie-note-in .6s cubic-bezier(.2,.75,.15,1) both; }
+@keyframes cookie-note-in { from { opacity: 0; translate: 0 16px; } }
+@media (prefers-reduced-motion: reduce) { .cookie-note { animation: none; } }

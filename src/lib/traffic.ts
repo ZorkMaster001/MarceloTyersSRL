@@ -1,4 +1,4 @@
-// Nimic nu se salvează pe dispozitivul vizitatorului (nici cookie, nici sessionStorage): lista stă
+// Numărătoarea nu salvează nimic pe dispozitivul vizitatorului (nici cookie, nici sessionStorage): lista stă
 // doar în memoria paginii deschise. De aceea site-ul nu are nevoie de banner de acord.
 // Dacă se adaugă vreodată Google Analytics, Meta Pixel, hărți sau video încorporate, trebuie
 // întâi un acord real, cu scripturile blocate până la „Accept”.
